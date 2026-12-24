@@ -1,0 +1,11 @@
+file Main/Views/Summary/SummaryView.qml
+sha256 54a7256422850f0b0591c599f2391f67da2fbfa1674ca3f11d08a4560242074f
+@ 6 0
++import "qrc:/Mods"
+@ 54 0
++            visible: false
+@ 89 0
++            visible: false
+@ 121 0
++    SecondLower { }
++

@@ -1,0 +1,28 @@
+file ScreenSaver/ScreenSaverPage.qml
+sha256 0adc0fefc96b354d93ecdb6af9f0cdecf9d49468284e41aeb4a3c636ff2341d5
+@ 12 2
++    property int shown: -1
++    Component.onCompleted: choose()
++    Component.onDestruction: saverPreview.on = false
++    Timer {
++        interval: 20000
++        running: true
++        repeat: true
++        onTriggered: choose()
++    }
++    function nightNow() {
++        var d = new Date(), m = d.getHours() * 60 + d.getMinutes(), from = mods.nightFrom, to = mods.nightTo
++        return from < to ? m >= from && m < to : from > to && (m >= from || m < to)
++    }
++    function choose() {
++        var which = mods.ownSaver ? 100 + mods.ownSaver : screenManager.screenSaver
++        if (mods.nightEnabled && !saverPreview.on && nightNow())
++            which = mods.nightSaver
++        if (which === shown)
++            return
++        shown = which
++        if (which > 100) {
++            loader.source = which === 101 ? "qrc:/Mods/NightDash.qml" : "qrc:/Mods/NightAnalog.qml"
++            return
++        }
++        switch(which) {

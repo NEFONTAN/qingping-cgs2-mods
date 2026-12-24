@@ -1,0 +1,11 @@
+file main.qml
+sha256 e1e80465b899070c01711488e49b369c3f3b6b4a5dbbaa47623f09f8b6a08fbb
+@ 17 0
++import "Mods"
+@ 24 0
++
++    ModSettings { id: mods }
++    QtObject { id: saverPreview; property bool on: false }
+@ 135 0
++            if (stackView1.currentItem && stackView1.currentItem.alarmId !== undefined)
++                return

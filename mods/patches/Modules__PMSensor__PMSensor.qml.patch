@@ -1,0 +1,127 @@
+file Modules/PMSensor/PMSensor.qml
+sha256 ecbbb20928160f55c36ed2d27a9c3da55d68b1e72bd81686fb9b5f0f10fc119f
+@ 8 0
++import "qrc:/Mods"
+@ 12 3
++    property var timer: airdataController.pmSensorAutoOffTimer
++
++    initialItem: QChildPage {
++        title: control.title
+@ 16 0
++        Column {
++            x: 30
++            width: parent.width - 60
++            spacing: 16
++
++            QSwitchItem {
++                text: qsTr("Switch off on schedule")
++                checked: control.timer.enabled
++                onCheckedChanged: control.timer.enabled = checked
++            }
++            QOptionItem {
++                name: qsTr("From")
++                visible: control.timer.enabled
++                onClicked: control.mainStackView.push(fromPage)
++                childText: control.timer.startMinutesString
++            }
++            QOptionItem {
++                name: qsTr("To")
++                visible: control.timer.enabled
++                onClicked: control.mainStackView.push(toPage)
++                childText: control.timer.endMinutesString
++            }
++            QText {
++                x: 30
++                text: qsTr("How often to measure")
++                font.pixelSize: 26
++                opacity: 0.5
++            }
++            Segmented {
++                width: parent.width
++                labels: [qsTr("Default"), qsTr("5 of 30 min"), qsTr("10 of 60 min")]
++                values: [0, 1, 2]
++                value: mods.pmMode
++                onPicked: mods.pmMode = choice
++            }
++            QText {
++                x: 30
++                width: parent.width - 60
++                wrapMode: Text.WordWrap
++                elide: Text.ElideNone
++                font.pixelSize: 24
++                opacity: 0.5
++                text: mods.pmMode === 0 ? qsTr("Measures all the time")
++                    : qsTr("Between measurements the last numbers stay.\nThe night switch-off still applies")
++            }
++        }
++    }
++    Component {
++        id: fromPage
++        QChildPage {
++            title: qsTr("From")
++            confirmButtonVisible: true
++            onExited: control.mainStackView.pop()
++            Loader {
++                id: loader1
++                anchors.centerIn: parent
++                anchors.leftMargin: 30
++                anchors.rightMargin: 30
++                anchors.topMargin: 120
++                anchors.bottomMargin: 120
++                sourceComponent: global.is24HModel ? time24Picker : time12Picker
++            }
++            Component {
++                id: time24Picker
++                QTime24Picker {
++                    initHour: qmlUtils.getHourFromMinutes(control.timer.startMinutes)
++                    initMinute: qmlUtils.getMinuteFromMinutes(control.timer.startMinutes)
++                }
++            }
++            Component {
++                id: time12Picker
++                QTime12Picker {
++                    initHour: qmlUtils.getHourFromMinutes(control.timer.startMinutes)
++                    initMinute: qmlUtils.getMinuteFromMinutes(control.timer.startMinutes)
++                }
++            }
++            onConfirmed: {
++                control.timer.startMinutes = parseInt(loader1.item.hour)*60 + parseInt(loader1.item.minute)
++                control.mainStackView.pop()
++            }
++        }
++    }
++    Component {
++        id: toPage
++        QChildPage {
++            title: qsTr("To")
++            confirmButtonVisible: true
++            onExited: control.mainStackView.pop()
++            Loader {
++                id: loader2
++                anchors.centerIn: parent
++                anchors.leftMargin: 30
++                anchors.rightMargin: 30
++                anchors.topMargin: 120
++                anchors.bottomMargin: 120
++                sourceComponent: global.is24HModel ? time24Picker : time12Picker
++            }
++            Component {
++                id: time24Picker
++                QTime24Picker {
++                    initHour: qmlUtils.getHourFromMinutes(control.timer.endMinutes)
++                    initMinute: qmlUtils.getMinuteFromMinutes(control.timer.endMinutes)
++                }
++            }
++            Component {
++                id: time12Picker
++                QTime12Picker {
++                    initHour: qmlUtils.getHourFromMinutes(control.timer.endMinutes)
++                    initMinute: qmlUtils.getMinuteFromMinutes(control.timer.endMinutes)
++                }
++            }
++            onConfirmed: {
++                control.timer.endMinutes = parseInt(loader2.item.hour)*60 + parseInt(loader2.item.minute)
++                control.mainStackView.pop()
++            }
++        }
+@ 19 2

@@ -1,0 +1,25 @@
+file Modules/OverLimit/OverLimitTrigger.qml
+sha256 95d900d453e87ec31a7f1515dd6ea78d7263a661a3099ce3cf2172207d3ebd30
+@ 20 0
++    readonly property color paint: backgoundColor
++    readonly property color ink: paint.r * 0.299 + paint.g * 0.587 + paint.b * 0.114 > 0.6 ? "#141414" : "white"
+@ 56 1
++                    color: triggerPage.ink
+@ 62 1
++                    color: triggerPage.ink
+@ 72 1
++                    color: triggerPage.ink
+@ 92 1
++        interval: Math.max(30, mods.alarmSeconds) * 1000
+@ 97 0
++            if (stackView1.currentItem !== triggerPage) {
++                restart()
++                return
++            }
+@ 106 1
++                if (stackView1.currentItem === triggerPage) {
++                    triggerPage.dismiss()
++                } else {
++                    dismisTimer.interval = 1000
++                    dismisTimer.restart()
++                }

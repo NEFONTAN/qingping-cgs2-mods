@@ -1,0 +1,6 @@
+file Qing/Frames/QComboBox.qml
+sha256 2827533fc19561b677a90d2772250d3acb2acb6d3e5e17cca4d9f74ed6aaf310
+@ 8 0
++    property int maxCount: 0
+@ 52 0
++                            && !(!swictch.checked && control.maxCount > 0 && currentValue.length >= control.maxCount)

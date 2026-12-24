@@ -1,0 +1,134 @@
+file Modules/Battery/BatteryPage.qml
+sha256 14444264399c83989b736b556ec1f269191ba975c2cf5e3038f474defc97e241
+@ 7 0
++import "qrc:/Mods"
+@ 10 1
++    title: qsTr("Battery")
++
++    readonly property bool limited: mods.chargeMode === 80
++    property string charger: ""
++    readonly property string chargerText: {
++        switch (charger) {
++        case "battery":
++            return qsTr("Running on battery")
++        case "charging":
++            return limited ? qsTr("Charging to 80 %") : qsTr("Charging")
++        case "full":
++        case "paused":
++            if (limited)
++                return qsTr("Charging paused · on cable")
++            return charger === "full" || batteryManager.capacity >= 90 ? qsTr("Charged · on cable")
++                                                                       : qsTr("Not charging · on cable")
++        }
++        return ""
++    }
++    function readCharger() {
++        var request = new XMLHttpRequest()
++        request.onreadystatechange = function () {
++            if (request.readyState === XMLHttpRequest.DONE)
++                control.charger = request.responseText.trim()
++        }
++        request.open("GET", "file:///tmp/qp_battery")
++        request.send()
++    }
++    Timer {
++        interval: 2000
++        running: true
++        repeat: true
++        triggeredOnStart: true
++        onTriggered: control.readCharger()
++    }
++
+@ 15 2
++            x: 30
++            width: parent.width - 60
++            spacing: 14
+@ 18 1
+@ 22 0
++            }
++            QSwitchItem {
++                text: qsTr("Percent inside icon")
++                enabled: batteryManager.isShowBatteryPrecentage
++                opacity: enabled ? 1 : 0.4
++                Component.onCompleted: checked = mods.pctInside
++                onCheckedChanged: if (checked !== mods.pctInside) mods.pctInside = checked
++            }
++            Item {
++                width: parent.width
++                height: 392
++                QText {
++                    x: 30
++                    y: 8
++                    text: qsTr("Charge limit")
++                    opacity: 0.6
++                }
++                Rectangle {
++                    x: 260
++                    y: 10
++                    visible: control.limited
++                    width: badge.width + 24
++                    height: 36
++                    radius: 18
++                    color: "#332b00"
++                    QText {
++                        id: badge
++                        anchors.centerIn: parent
++                        font.pixelSize: 22
++                        color: "#ffd600"
++                        text: qsTr("experiment")
++                    }
++                }
++                Segmented {
++                    y: 54
++                    width: parent.width
++                    labels: ["80 %", "100 %"]
++                    values: [80, 100]
++                    value: control.limited ? 80 : 100
++                    onPicked: mods.chargeMode = choice === 80 ? 80 : 0
++                }
++                QText {
++                    x: 30
++                    y: 146
++                    width: parent.width - 60
++                    wrapMode: Text.WordWrap
++                    elide: Text.ElideNone
++                    text: control.limited ? qsTr("Charges to 80 %, then runs on the cable. Starts again at 75 %.")
++                                          : qsTr("Factory setting: charges to 100 %, then only tops up.")
++                }
++                QText {
++                    x: 30
++                    y: 230
++                    width: parent.width - 60
++                    wrapMode: Text.WordWrap
++                    elide: Text.ElideNone
++                    font.pixelSize: 26
++                    opacity: 0.55
++                    text: control.limited ? qsTr("The battery lasts longer this way.")
++                                          : qsTr("A battery kept full ages faster.")
++                }
++                Rectangle {
++                    y: 274
++                    width: parent.width
++                    height: 60
++                    radius: 24
++                    visible: control.chargerText !== ""
++                    color: control.limited && control.charger !== "battery" ? "#1400C853" : "#1AFFFFFF"
++                    QText {
++                        anchors.centerIn: parent
++                        color: control.limited && control.charger !== "battery" ? "#00C853" : "white"
++                        text: control.chargerText
++                    }
++                }
++                QText {
++                    x: 30
++                    y: 344
++                    width: parent.width - 60
++                    wrapMode: Text.WordWrap
++                    elide: Text.ElideNone
++                    font.pixelSize: 26
++                    color: "#ffd600"
++                    opacity: 0.8
++                    visible: control.limited
++                    text: qsTr("Unplugging the cable may cause glitches.")
++                }
+@ 27 2

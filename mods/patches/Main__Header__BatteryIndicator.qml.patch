@@ -1,0 +1,60 @@
+file Main/Header/BatteryIndicator.qml
+sha256 16d12d2aef2b1141d5395e303e9dbf4e642a287cb1cc21119921f42677f2cced
+@ 15 1
++            visible: batteryManager.isShowBatteryPrecentage && !mods.pctInside
+@ 17 1
++        Item {
++            id: pill
++            Layout.preferredWidth: 68
++            Layout.preferredHeight: 30
+@ 19 13
++            property int level: batteryManager.capacity
++            property bool charging: batteryManager.isCharging
++            property bool digits: batteryManager.isShowBatteryPrecentage && mods.pctInside
++            property color fill: charging ? "#30B950" : level <= 20 ? "#E83830" : level <= 40 ? "#D69E00" : "#84848A"
++
++            Rectangle {
++                width: 63
++                height: 30
++                radius: 9
++                color: "#3E3E42"
++            }
+@ 33 12
++                width: Math.round(63 * pill.level / 100)
++                height: 30
++                clip: true
++                Rectangle {
++                    width: 63
++                    height: 30
++                    radius: 9
++                    color: pill.fill
++                }
++            }
++            Rectangle {
++                x: 64
++                y: 10
++                width: 4
++                height: 10
++                radius: 2
++                color: pill.level >= 100 ? pill.fill : "#3E3E42"
++            }
++            Row {
++                x: (63 - width) / 2
++                anchors.verticalCenter: parent.verticalCenter
++                spacing: 2
++                QText {
++                    anchors.verticalCenter: parent.verticalCenter
++                    visible: pill.digits
++                    text: pill.level
++                    font.pixelSize: 22
++                    font.weight: Font.Medium
++                    color: "white"
++                }
++                Image {
++                    anchors.verticalCenter: parent.verticalCenter
++                    visible: pill.charging
++                    source: "qrc:/main/battery/battery_charging.png"
++                    width: 12
++                    height: 17
++                    smooth: true
+@ 48 1

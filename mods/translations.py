@@ -1,0 +1,307 @@
+"""Russian texts of the add-on, merged into the device's own LANG_RU.qm (a small .qm reader and writer)."""
+import struct
+
+MAGIC = bytes.fromhex("3cb86418caef9c95cd211cbf60a1bddd")
+HASHES, MESSAGES = 0x42, 0x69
+
+RU = {}
+
+
+def add(context, pairs):
+    for source, text in pairs.items():
+        RU[(context, source)] = text
+add('AirEvalution', {
+    'Temp Low': 'Низкая',
+    'Temp Slightly low': 'Чуть ниже нормы',
+    'Temp Slightly high': 'Чуть выше нормы',
+    'Temp High': 'Высокая',
+    'Neutral': 'Комфортно',
+    'Excellent': 'Отлично',
+    'Good': 'Хорошо',
+    'Good US': 'Хорошо',
+    'Moderate': 'Приемлемо',
+    'Slightly unhealthy': 'Вредно для чувствительных',
+    'Unhealthy': 'Вредно',
+    'Very unhealthy': 'Очень вредно',
+    'eu_good': 'Хорошо',
+    'eu_fair': 'Неплохо',
+    'eu_moderate': 'Средне',
+    'eu_poor': 'Плохо',
+    'eu_very_poor': 'Очень плохо',
+    'eu_extremely_poor': 'Крайне плохо',
+    'Noise Low': 'Тихо',
+    'Noise Moderate': 'Умеренно',
+    'Noise High': 'Шумно',
+    'Very high': 'Очень высокий',
+})
+
+add('Global', {
+    'RH': 'Влажн.',
+    'Temp': 'Темп.',
+})
+add('TempRHTable', {
+    'RH': 'Влажн.',
+    'Temp': 'Темп.',
+})
+add('SettingMenu', {
+    'Over Limit': 'Уведомление о превышении',
+    'PM Sensor': 'Датчик пыли',
+})
+add('GlobalController', {
+    'PM Sensor': 'Датчик пыли',
+    'Phone': 'Телефон',
+})
+add('PMSensor', {'PM Sensor': 'Датчик пыли'})
+
+add('VolumeAdjustPage', {
+    'Alert duration': 'Длительность сигнала о превышении',
+    '5 s': '5 с',
+    '10 s': '10 с',
+    '30 s': '30 с',
+    '10 min': '10 мин',
+    'Quiet hours': 'Тихие часы',
+    'Off': 'Выкл',
+})
+add('ScreenPage', {
+    'Minimum brightness (auto)': 'Минимальная яркость (в авторежиме)',
+    'Main screens': 'Главные экраны',
+})
+add('BatteryPage', {
+    'Battery': 'Батарея',
+    'Percent inside icon': 'Процент внутри значка',
+    'Show Battery Precentage': 'Показать процент заряда батареи', 'Charge limit': 'Предел заряда',
+    'experiment': 'эксперимент',
+    'Charges to 80 %, then runs on the cable. Starts again at 75 %.':
+        'Заряжает до 80 %, дальше работает от кабеля. Снова начинает с 75 %.',
+    'Factory setting: charges to 100 %, then only tops up.': 'Заводская настройка: заряжает до 100 %, потом только подзаряжает.',
+    'The battery lasts longer this way.': 'Так батарея служит дольше.',
+    'A battery kept full ages faster.': 'Всегда полная батарея стареет быстрее.',
+    'Running on battery': 'Работает от батареи', 'Charging to 80 %': 'Заряжается до 80 %', 'Charging': 'Заряжается',
+    'Charging paused · on cable': 'Зарядка на паузе · от кабеля', 'Charged · on cable': 'Заряжена · от кабеля',
+    'Not charging · on cable': 'Не заряжается · от кабеля',
+    'Unplugging the cable may cause glitches.': 'Возможны сбои при отсоединении кабеля.',
+})
+add('PMSensor', {
+    'Switch off on schedule': 'Отключать по времени',
+    'From': 'С',
+    'To': 'по',
+    'How often to measure': 'Как часто измерять',
+    'Default': 'По умолчанию',
+    '5 of 30 min': '5 мин из 30',
+    '10 of 60 min': '10 мин из 60',
+    'Measures all the time': 'Измеряет постоянно',
+    'Between measurements the last numbers stay.\nThe night switch-off still applies': 'Между замерами видны последние цифры.\nНочное отключение действует и здесь',
+})
+add('AirDatasCard', {
+    'Carbon dioxide CO2': 'Углекислый газ CO2',
+    'Dust PM2.5': 'Пыль PM2.5',
+    'Dust PM10': 'Пыль PM10',
+    'Temperature': 'Температура',
+    'Humidity': 'Влажность',
+    'Organic vapours eTVOC': 'Летучие вещества eTVOC',
+    'Noise': 'Шум',
+})
+add('AirDataSmallCard', {
+    'Humid.': 'Влажн.',
+    'Temp.': 'Темп.',
+    'index': 'индекс',
+})
+
+add('MainScreensPage', {
+    'Main screens': 'Главные экраны', 'First screen': 'Первый экран', 'Default': 'По умолчанию',
+    'Large names': 'Крупные названия', 'Second screen: at the bottom': 'Второй экран: что внизу', 'Cards': 'Карточки',
+    'Hourly forecast': 'Прогноз по часам', 'Daily forecast': 'Прогноз по дням', 'Preview': 'Предварительный просмотр',
+    'On the cards': 'Что на карточках',
+    'Up to three under the weather, four to six instead of it': 'До трёх — под погодой, 4–6 — вместо неё',
+    'UV outdoors': 'УФ на улице', 'AQI outdoors': 'AQI на улице', 'Temperature at home': 'Температура дома',
+    'Humidity outdoors': 'Влажность на улице', 'PM2.5 outdoors': 'PM2.5 на улице',
+    'Humidity at home': 'Влажность дома', 'Noise': 'Шум',
+})
+add('SecondLower', {
+    'UV': 'УФ', 'UV outdoors': 'УФ на улице', 'AQI': 'AQI', 'AQI outdoors': 'AQI на улице', 'Home %1': 'Дома, %1',
+    'Humid. out': 'Влажн. ул.', 'Humidity outdoors': 'Влажн. на улице', 'PM2.5 out': 'PM2.5 ул.',
+    'PM2.5 outdoors': 'PM2.5 на улице', 'No-Driving': 'Нельзя ехать', 'None': 'Нет', 'Now': 'Сейчас', 'Today': 'Сегодня', 'No forecast yet': 'Прогноза пока нет',
+})
+add('ScreenSaverPage', {
+    'Night clock: dashboard': 'Ночные часы: панель', 'Night clock: dial': 'Ночные часы: циферблат',
+    'Night saver': 'Ночная заставка', 'Off': 'Выкл.',
+})
+add('NightSaverPage', {
+    'Night saver': 'Ночная заставка', 'Another saver by the clock': 'Другая заставка по часам', 'Saver': 'Заставка',
+    'Night clock: dashboard': 'Ночные часы: панель', 'Night clock: dial': 'Ночные часы: циферблат',
+    'Flip clock': 'Перекидные часы', 'Flip clock with readings': 'Перекидные с показаниями',
+    'Analog clock': 'Стрелочные часы',
+    'Start: \"Never\" - no saver will start.': '«Запуск: Никогда»: заставка не включится.',
+    'Screen off wins: from %1 to %2 the screen is dark (\"Off at night\").':
+        'Выключение экрана главнее: с %1 до %2 экран погашен («Выключать ночью»).',
+    'On power the screen goes dark %1 min after the last touch.': 'От сети экран гаснет через %1 мин без касаний.',
+    'On battery the screen goes dark %1 min after the last touch.': 'От батареи экран гаснет через %1 мин без касаний.',
+})
+add('NightAnalog', {'outside': 'улица', 'PM2.5 out': 'PM2.5 ул.'})
+add('NightDialPage', {
+    'Night clock: dial': 'Ночные часы: циферблат', 'Hands': 'Стрелки', 'Dauphine': 'Дофин', 'Thin': 'Тонкие',
+    'Skeleton': 'Скелет', 'Capsules': 'Капсулы', 'What to show': 'Что показывать', 'Empty': 'Пусто', 'Date': 'Дата',
+    'Temperature': 'Температура', 'Humidity': 'Влажность', 'Noise': 'Шум', 'Outdoor temperature': 'Температура на улице',
+    'AQI outdoors': 'AQI на улице', 'Humidity outdoors': 'Влажность на улице', 'PM2.5 outdoors': 'PM2.5 на улице',
+})
+add('LightAdjustPage', {'Minimum brightness (auto)': 'Минимальная яркость (в авторежиме)'})
+
+add("ScreenAutoOffPage", {"Screen Auto-Off": "Автоотключение экрана", "Power Adaptor": "От сети",
+                          "Battery": "От батареи", "During the Night": "Выключать ночью"})
+add('DeveloperPage', {
+    'Use Http': 'Использовать HTTP',
+    'Server type': 'Тип сервера',
+    'Production server': 'Основной сервер',
+    'Test server': 'Тестовый сервер',
+    'Server settings': 'Настройки сервера',
+    'MQTT': 'MQTT',
+    'Mi Home info': 'Данные Mi Home',
+    'Adbd Debugging': 'Отладка по ADB',
+    'Charging switch': 'Переключатель зарядки',
+    ' connected': ' подключён',
+    ' not connected': ' не подключён',
+    'Enter Test Mode & Reboot': 'Тестовый режим и перезагрузка',
+    'Enable Wifi Debug Mode': 'Отладка по Wi-Fi',
+    'Product Type': 'Тип устройства',
+    'Qingping (Defalut)': 'Qingping (по умолчанию)',
+})
+
+add('CheckUpdate', {'New version available: ': 'Доступна новая версия: '})
+add('ResetSensorsPage', {
+    'CO2': 'CO2',
+    'Other sensors do not need to be reset.': 'Остальные датчики сбрасывать не нужно.',
+})
+add('ThirdMqttPage', {'Private Cloud Setting': 'Настройка своего облака'})
+add('AutomationPage', {'智家': 'Умный дом'})
+add('TVOC', {
+    'Reset tVOC': 'Сброс tVOC',
+    'Are you sure you want to reset the tVOC sensor?': 'Сбросить датчик tVOC?',
+})
+add('TVOCWarning', {'The tVOC sensor is initializing, please connect to power.': 'Датчик tVOC прогревается, подключите питание.'})
+add('TVOCAboutPage', {'* Reference to China Standard GB/T 18883-2002 and German Guide Values for Indoor Air.': '* По китайскому стандарту GB/T 18883-2002 и немецким нормам воздуха в помещениях.'})
+add('TVOCInitialization', {
+    'tVOC Initialization': 'Прогрев tVOC',
+    'The tVOC sensor automatically starts an initialization process after turned on or reset.': 'После включения или сброса датчик tVOC сам начинает прогрев.',
+    'Initialization Time': 'Время прогрева',
+    'First time turned-on': 'Первое включение',
+    '240 minutes': '240 минут',
+    'According to the duration from turned-off to turned-on, the initialization time are different:': 'Время прогрева зависит от того, сколько прибор был выключен:',
+    'After Turned-Off': 'Был выключен',
+    'Less than 1 hour': 'Меньше часа',
+    '30 seconds': '30 секунд',
+    '1 ~ 12 hours': '1–12 часов',
+    '90 seconds': '90 секунд',
+    '12 ~ 48 hours': '12–48 часов',
+    '6 minutes': '6 минут',
+    '48 ~ 7 days': '2–7 дней',
+    '12 minutes': '12 минут',
+    'More than 7 days': 'Больше 7 дней',
+})
+add('TempRHAboutPage', {
+    'Temperature low. Time to turn on heating devices.': 'Холодно. Пора включить обогрев.',
+    'Temperature high. Time to turn on air conditioners.': 'Жарко. Пора включить кондиционер.',
+    'Very dry. Time to turn on humidifiers.': 'Очень сухо. Пора включить увлажнитель.',
+    'Very wet. Time to turn on dehumidifiers.': 'Очень влажно. Пора включить осушитель.',
+    'Temperature slightly high. Wet. Time to turn on air conditioners and humidifiers.': 'Тепловато и сухо. Пора включить кондиционер и увлажнитель.',
+    'Temperature slightly high. Time to turn on air conditioners.': 'Тепловато. Пора включить кондиционер.',
+    'Wet. Temperature slightly high. Time to turn on dehumidifiers and air conditioners.': 'Влажно и тепловато. Пора включить осушитель и кондиционер.',
+    'Dry. Time to turn on humidifiers.': 'Сухо. Пора включить увлажнитель.',
+    'Suitable temperature and humidity.': 'Комфортные температура и влажность.',
+    'Wet. Time to turn on dehumidifiers.': 'Влажно. Пора включить осушитель.',
+    'Temperature slightly low. Slightly dry.': 'Прохладно и суховато.',
+    'Temperature slightly low.': 'Прохладно.',
+    'Wet. Temperature slightly low.': 'Влажно и прохладно.',
+    'Slightly dry.': 'Суховато.',
+    'Optimum temperature and humidity. Please keep it up.': 'Отличные температура и влажность. Так держать.',
+    'Slightly wet.': 'Чуть влажно.',
+})
+add('TestMode', {
+    'Test Mode': 'Тестовый режим',
+    'Touch Test': 'Проверка экрана',
+    'Audio Test': 'Проверка звука',
+    'Wi-Fi': 'Wi-Fi',
+    '米家信息': 'Данные Mi Home',
+    '触摸屏幕测试': 'Проверка сенсора',
+    'Play Ringtones': 'Проиграть мелодии',
+    'Record and play': 'Записать и проиграть',
+})
+
+add("AirOffsetData", {" only supports ": ": допустимо "})
+add("QmlUtils", {" only supports ": ": допустимо "})
+
+
+def elf_hash(data):
+    h = 0
+    for c in data:
+        h = ((h << 4) + c) & 0xFFFFFFFF
+        g = h & 0xF0000000
+        if g:
+            h ^= g >> 24
+        h &= ~g & 0xFFFFFFFF
+    return h or 1
+
+
+def parse(blob):
+    """-> (list of (tag, payload) sections, list of messages as dicts tag -> bytes)."""
+    assert blob[:16] == MAGIC, "not a .qm file"
+    sections, pos = [], 16
+    while pos < len(blob):
+        tag, size = struct.unpack_from(">BI", blob, pos)
+        sections.append((tag, blob[pos + 5:pos + 5 + size]))
+        pos += 5 + size
+    body = dict(sections)[MESSAGES]
+    messages, pos, current = [], 0, []
+    while pos < len(body):
+        tag = body[pos]
+        pos += 1
+        if tag == 1:
+            messages.append(current)
+            current = []
+            continue
+        size = struct.unpack_from(">I", body, pos)[0]
+        pos += 4
+        real = 0 if size == 0xFFFFFFFF else size
+        current.append((tag, None if size == 0xFFFFFFFF else body[pos:pos + real]))
+        pos += real
+    return sections, messages
+
+
+def field(message, tag):
+    return next((v for t, v in message if t == tag), None)
+
+
+def write(sections, messages):
+    body, table = bytearray(), []
+    for message in messages:
+        table.append((elf_hash((field(message, 6) or b"") + (field(message, 8) or b"")), len(body)))
+        for tag, value in message:
+            body.append(tag)
+            if value is None:
+                body += struct.pack(">I", 0xFFFFFFFF)
+            else:
+                body += struct.pack(">I", len(value)) + value
+        body.append(1)
+    hashes = b"".join(struct.pack(">II", *row) for row in sorted(table))
+    out = bytearray(MAGIC)
+    for tag, payload in sections:
+        payload = hashes if tag == HASHES else bytes(body) if tag == MESSAGES else payload
+        out += struct.pack(">BI", tag, len(payload)) + payload
+    return bytes(out)
+
+
+def merge(blob, extra=RU):
+    """The factory translation with our texts replacing or added. Returns (qm bytes, replaced, added)."""
+    sections, messages = parse(blob)
+    todo = dict(extra)
+    replaced = 0
+    for i, message in enumerate(messages):
+        key = ((field(message, 7) or b"").decode("utf-8"), (field(message, 6) or b"").decode("utf-8"))
+        if key in todo:
+            text = todo.pop(key).encode("utf-16-be")
+            messages[i] = [(t, text if t == 3 else v) for t, v in message]
+            replaced += 1
+    for (context, source), text in todo.items():
+        messages.append([(3, text.encode("utf-16-be")), (8, b""), (6, source.encode("utf-8")),
+                         (7, context.encode("utf-8"))])
+    return write(sections, messages), replaced, len(todo)
+

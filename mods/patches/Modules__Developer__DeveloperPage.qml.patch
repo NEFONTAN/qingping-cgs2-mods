@@ -1,0 +1,32 @@
+file Modules/Developer/DeveloperPage.qml
+sha256 d41f624a8be02d3dbd93f6fa23c072f3d8cedba8f9db0b713e89538b32bf47be
+@ 41 1
++                    name: qsTr("Server type")
+@ 43 1
++                    childText: global.serverType === Global.PRODUCTTION_SERVER ? qsTr("Production server") : qsTr("Test server")
+@ 47 1
++                    text: qsTr("MQTT") + global.mqttStateString.replace("未连接", qsTr(" not connected")).replace("已连接", qsTr(" connected"))
+@ 59 16
++                QButton {
++                    Layout.preferredWidth: 660
++                    Layout.preferredHeight: 80
++                    radius: 24
++                    text: qsTr("Refresh MQTT Info")
++                    onClicked: appController.requestMqttInfo();
++                }
++                QButton {
++                    Layout.preferredWidth: 660
++                    Layout.preferredHeight: 80
++                    radius: 24
++                    text: qsTr("Report RealTime Data")
++                    onClicked: appController.syncRealTimeData();
+@ 79 1
++                    text: qsTr("Mi Home info")
+@ 103 1
++                    text: qsTr("Charging switch")
+@ 244 1
++            title: qsTr("Server settings")
+@ 255 1
++                            text: qsTr("Production server")
+@ 259 1
++                            text: qsTr("Test server")

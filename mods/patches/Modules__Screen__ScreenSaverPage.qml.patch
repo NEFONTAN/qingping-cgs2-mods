@@ -1,0 +1,70 @@
+file Modules/Screen/ScreenSaverPage.qml
+sha256 c0825d5a7bd285c01d7a4523f2da5a4a80481122f703aab81da8d7dc1d1ec743
+@ 6 0
++import "qrc:/Mods"
+@ 17 0
++            anchors.bottomMargin: 24
+@ 44 0
++                clip: true
++                plainValues: [101]
+@ 57 0
++                    ListElement {
++                        text: qsTr("Night clock: dashboard")
++                        value: 101
++                    }
++                    ListElement {
++                        text: qsTr("Night clock: dial")
++                        value: 102
++                    }
+@ 58 2
++                currentValue: mods.ownSaver ? 100 + mods.ownSaver : screenManager.screenSaver
++                onCurrentValueChanged: {
++                    if (currentValue > 100) {
++                        mods.ownSaver = currentValue - 100
++                    } else {
++                        mods.ownSaver = 0
++                        screenManager.screenSaver = currentValue
++                    }
++                }
+@ 61 0
++                    if (value > 100) {
++                        if (value === 102)
++                            control.mainStackView.push(nightDialPage)
++                        return
++                    }
+@ 75 1
++                onClicked: {
++                    saverPreview.on = true
++                    screenManager.previewScreenSaver()
++                }
+@ 77 1
+@ 155 0
++        id: nightDialPage
++        NightDialPage {
++            onExited: control.mainStackView.pop()
++        }
++    }
++
++    Component {
++        id: nightSaverPage
++        NightSaverPage {
++            onExited: control.mainStackView.pop()
++        }
++    }
++
++    Component {
+@ 162 1
++                contentHeight: 820
+@ 170 0
++                    QOptionItem {
++                        name: qsTr("Night saver")
++                        childText: {
++                            if (!mods.nightEnabled)
++                                return qsTr("Off")
++                            function clock(m) {
++                                return (m < 600 ? "0" : "") + Math.floor(m / 60) + ":" + (m % 60 < 10 ? "0" : "") + m % 60
++                            }
++                            return clock(mods.nightFrom) + " - " + clock(mods.nightTo)
++                        }
++                        onClicked: control.mainStackView.push(nightSaverPage)
++                    }

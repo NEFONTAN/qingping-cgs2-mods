@@ -1,0 +1,87 @@
+file Main/Views/AirDatas/AirDatasCard.qml
+sha256 4348fc8abc61486bf15a95f5d55764cd5eeac828e79f953b8b420413a48a3378
+@ 15 0
++    readonly property bool big: mods.mainView === 1
++
++    function fullName() {
++        if (!primary) return ""
++        switch (primary.airType) {
++        case Global.AIR_CO2: return qsTr("Carbon dioxide CO2")
++        case Global.AIR_PM25: return qsTr("Dust PM2.5")
++        case Global.AIR_PM10: return qsTr("Dust PM10")
++        case Global.AIR_TEMP: return qsTr("Temperature")
++        case Global.AIR_HUMI: return qsTr("Humidity")
++        case Global.AIR_TVOC: return qsTr("Organic vapours eTVOC")
++        case Global.AIR_NOISE: return qsTr("Noise")
++        default: return primary.name
++        }
++    }
++    function readable(c) {
++        if (Qt.colorEqual(c, "#7e0023")) return "#ff4d6a"
++        if (Qt.colorEqual(c, "#cc0065")) return "#ff3d93"
++        return c
++    }
+@ 33 0
++        visible: !control.big
+@ 57 0
++        visible: !control.big
+@ 96 0
++        visible: !control.big
+@ 125 0
++        enabled: !control.big
+@ 141 0
++        anchors.fill: parent
++        visible: control.big
++
++        QText {
++            x: 70
++            anchors.baseline: parent.top
++            anchors.baselineOffset: 28
++            font.pixelSize: 36
++            font.weight: Font.Medium
++            text: control.fullName()
++        }
++        QNumber {
++            id: bigNumber
++            x: 69
++            anchors.baseline: parent.top
++            anchors.baselineOffset: 166
++            font.pixelSize: 170
++            text: numItem.text
++        }
++        QText {
++            x: bigNumber.x + bigNumber.width + 22
++            anchors.verticalCenter: parent.top
++            anchors.verticalCenterOffset: 108
++            font.pixelSize: 64
++            text: control.primary ? control.primary.unitString : ""
++        }
++        QText {
++            id: bigGrade
++            x: 74
++            anchors.baseline: parent.top
++            anchors.baselineOffset: 207
++            font.pixelSize: 36
++            font.weight: Font.Medium
++            color: control.primary ? control.readable(control.primary.evalutionColor) : "white"
++            text: control.primary ? control.primary.evalutionDescription + control.primary.remainingTimeString : ""
++        }
++        Image {
++            anchors.left: bigGrade.right
++            anchors.leftMargin: 10
++            anchors.verticalCenter: bigGrade.verticalCenter
++            source: "qrc:/common/enter.png"
++            opacity: 0.5
++        }
++        MouseArea {
++            x: 20
++            y: 0
++            width: Math.max(bigNumber.x + bigNumber.width, bigGrade.x + bigGrade.width) - 20
++            height: parent.height
++            onClicked: control.gotoPage(control.primary.airType)
++        }
++    }
++
++    Item {
+@ 152 1
++            width: 180

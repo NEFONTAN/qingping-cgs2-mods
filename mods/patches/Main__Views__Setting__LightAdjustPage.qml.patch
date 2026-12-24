@@ -1,0 +1,42 @@
+file Main/Views/Setting/LightAdjustPage.qml
+sha256 f42dde18caaf28bbb2704c8d4f2993791a44df563194493fe9af34157e446041
+@ 7 0
++import "qrc:/Mods"
+@ 18 2
++            anchors.verticalCenterOffset: -30
++            spacing: 30
+@ 66 0
++
++            QText {
++                x: 60
++                text: qsTr("Minimum brightness (auto)")
++                font.pixelSize: 26
++                opacity: 0.5
++            }
++            QBlankItem {
++                anchors.horizontalCenter: parent.horizontalCenter
++                showBackground: true
++                enabled: autoBrightnessSwitch.checked
++                opacity: enabled ? 1 : 0.4
++                RowLayout {
++                    anchors.fill: parent
++                    anchors.leftMargin: 30
++                    anchors.rightMargin: 30
++                    spacing: 0
++                    Image {
++                        source: "qrc:/modules/screen/backlight_min.png"
++                    }
++                    QSlider {
++                        Layout.fillWidth: true
++                        Layout.fillHeight: true
++                        stepSize: 10
++                        from: 0
++                        to: 500
++                        Component.onCompleted: value = mods.minBrightness
++                        onMoved: mods.minBrightness = value
++                    }
++                    Image {
++                        source: "qrc:/modules/screen/backlight_max.png"
++                    }
++                }
++            }

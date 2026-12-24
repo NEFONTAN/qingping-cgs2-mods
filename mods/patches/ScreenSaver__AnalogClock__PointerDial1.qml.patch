@@ -1,0 +1,4 @@
+file ScreenSaver/AnalogClock/PointerDial1.qml
+sha256 53a6fb929cc84aa5d1c23038bfb7d54f5bc6099c8c2603db9cf0f9c01aa15a5f
+@ 53 1
++        if(global.language === Global.LANG_US || global.language === Global.LANG_RU) {

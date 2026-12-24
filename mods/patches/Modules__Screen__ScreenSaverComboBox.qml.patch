@@ -1,0 +1,6 @@
+file Modules/Screen/ScreenSaverComboBox.qml
+sha256 7a7d289c80000c0dc5c0a669f84bd921d71a7d95101db6764b3e6fc2a8c7998e
+@ 9 0
++    property var plainValues: []
+@ 47 0
++                        visible: control.plainValues.indexOf(wrapper.value) < 0

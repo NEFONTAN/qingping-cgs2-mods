@@ -1,0 +1,6 @@
+file Main/Views/Summary/Card.qml
+sha256 ece3136543d200732e5678f0b9fe428c9cea6ed60a286d71325d139dacc6f8d1
+@ 9 0
++    property int itemHorizontalCenterOffset: 0
+@ 44 0
++        anchors.horizontalCenterOffset: cardControl.itemHorizontalCenterOffset
