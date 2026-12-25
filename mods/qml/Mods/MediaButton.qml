@@ -35,12 +35,6 @@ Item {
                 c.closePath()
                 c.fill()
             }
-            function line(x1, y1, x2, y2) {
-                c.beginPath()
-                c.moveTo(x1, y1)
-                c.lineTo(x2, y2)
-                c.stroke()
-            }
             if (control.icon === "play") {
                 corners([50, 38, 50, 92, 96, 65])
             } else if (control.icon === "pause") {
@@ -73,16 +67,21 @@ Item {
                 c.beginPath()
                 c.arc(70, 65, 29, -0.9, 0.9)
                 c.stroke()
-            } else {
+            } else { // "radio": a dot with waves to both sides
                 c.lineWidth = 6
-                line(41, 52, 91, 30)
-                c.strokeRect(31, 52, 68, 48)
-                c.lineWidth = 5
+                c.lineCap = "round"
                 c.beginPath()
-                c.arc(78, 76, 11, 0, 2 * Math.PI)
-                c.stroke()
-                line(43, 68, 57, 68)
-                line(43, 84, 57, 84)
+                c.arc(65, 65, 10, 0, 2 * Math.PI)
+                c.fill()
+                var radii = [23, 39]
+                for (var w = 0; w < radii.length; w++) {
+                    c.beginPath()
+                    c.arc(65, 65, radii[w], -0.82, 0.82)
+                    c.stroke()
+                    c.beginPath()
+                    c.arc(65, 65, radii[w], Math.PI - 0.82, Math.PI + 0.82)
+                    c.stroke()
+                }
             }
         }
     }

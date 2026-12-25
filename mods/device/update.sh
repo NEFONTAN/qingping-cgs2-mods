@@ -9,12 +9,18 @@ WANT=/tmp/qp_update.want
 SAY=/tmp/qp_update_status
 GET=/tmp/qp_update
 BASE=${QP_BASE:-https://github.com/NEFONTAN/qingping-cgs2-mods/releases/latest/download}
-[ -s /tmp/qp_update.base ] && BASE=$(cat /tmp/qp_update.base) # for a trial; only signed releases install anyway
 
 say() { echo "$*" > $SAY.new && mv $SAY.new $SAY; }
 fail() { say "error $*"; rm -rf $GET.tar.gz $GET.sig $GET.txt $NEW; exit 1; }
 fetch() { curl -sSfL -m 90 -o "$2" "$BASE/$1" 2>/dev/null; }
 line() { sed -n "s/^$1=//p" "$2" 2>/dev/null | head -n 1; }
+
+# whether version $1 is later than $2
+newer() {
+    awk -v a="$1" -v b="$2" 'BEGIN { split(a, x, "."); split(b, y, ".")
+        for (i = 1; i <= 4; i++) if (x[i] + 0 != y[i] + 0) exit !(x[i] + 0 > y[i] + 0)
+        exit 1 }'
+}
 
 check() {
     say checking
@@ -23,10 +29,13 @@ check() {
     case $latest in
     ''|*[!0-9.]*) fail download ;;
     esac
-    if [ "$latest" = "$(cat $M/VERSION 2>/dev/null)" ]; then say "latest $latest"; else say "new $latest"; fi
+    if newer "$latest" "$(cat $M/VERSION 2>/dev/null)"; then say "new $latest"; else say "latest $latest"; fi
 }
 
 install() {
+    # a device that dies halfway would be left without the add-on
+    [ "$(cat /sys/class/power_supply/ac/online)" = 1 ] || [ "$(cat /sys/class/power_supply/battery/capacity)" -ge 20 ] \
+        || fail battery
     say downloading
     chmod +x $M/qpbuild 2>/dev/null # every boot takes the right to run from all files in /data
     [ -x $M/qpbuild ] || fail setup
@@ -37,6 +46,8 @@ install() {
     say building
     rm -rf $NEW && mkdir -p $NEW && gzip -dc $GET.tar.gz | tar xf - -C $NEW || fail unpack # its tar has no -z
     grep -q "^firmware=$(sha256sum $APP | cut -d' ' -f1)$" $NEW/addon.txt || fail firmware
+    # a signed release can still be an old one, sent again
+    newer "$(line version $NEW/addon.txt)" "$(cat $M/VERSION 2>/dev/null)" || fail old
     chmod +x $NEW/qpbuild $NEW/qpmeter
     $NEW/qpbuild $APP $NEW $NEW/screens.bin >/dev/null 2>&1 || fail build
     for script in $NEW/*.sh; do

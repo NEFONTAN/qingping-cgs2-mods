@@ -26,10 +26,6 @@ on() {
     set_reg 0xe4 0xa0
     [ "$was" != 0x20 ] || kick
 }
-restore() {
-    set_reg 0xe6 0x40
-    set_reg 0xe4 0xa0
-}
 noted=
 note() {
     if [ "$(cat $AC)" != 1 ]; then
@@ -44,12 +40,12 @@ note() {
     [ "$now" = "$noted" ] || { echo $now > $STATE; noted=$now; }
 }
 
-trap 'restore; exit 0' INT TERM HUP
+trap 'on; exit 0' INT TERM HUP
 state=charge
 
 note
 # after a boot with the cable in, charging does not start until a replug
-sleep 20
+sleep 20 & wait $! # waited for this way, a signal is heard at once
 if [ $(( $(i2cget -f -y 0 0x20 0xeb) & 0x70 )) = 0 ] && [ "$(cat $B/capacity)" -lt 90 ] && [ "$(mode)" != 80 ]; then
     kick
 fi
@@ -77,5 +73,5 @@ while true; do
         ;;
     esac
     note
-    sleep 30 # the charge moves by a percent in minutes
+    sleep 30 & wait $! # the charge moves by a percent in minutes
 done

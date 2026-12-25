@@ -218,7 +218,13 @@ Item {
     }
     function addresses(text) {
         return text.split("\n").map(function (line) { return line.trim() })
-                   .filter(function (line) { return /^http:\/\/[^\s"]+$/.test(line) })
+                   .filter(function (line) { return /^http:\/\/[^\s"]+$/.test(line) && onInternet(line) })
+    }
+    // an address from the catalogue must not point the player back into the home network
+    function onInternet(address) {
+        var host = address.slice(7).split(/[\/?#]/)[0].split("@").pop().split(":")[0].toLowerCase()
+        return host.indexOf(".") > 0
+               && !/^(localhost$|0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[)/.test(host)
     }
     function askGenre(kind) {
         var left = words[kind].length, streams = {}, any = false
@@ -276,8 +282,8 @@ Item {
         for (var i = 0; i < lines.length; i++) {
             var line = lines[i].trim()
             if (line.indexOf("#EXTINF") === 0) {
-                title = line.slice(line.indexOf(",") + 1).replace(/\s+/g, " ").trim().slice(0, 60)
-            } else if (title && /^http:\/\/[^\s"]+$/.test(line) && !/\.(m3u8?|pls|xspf|asx)(\?.*)?$/i.test(line)) {
+                title = line.slice(line.indexOf(",") + 1).replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 60)
+            } else if (title && /^http:\/\/[^\s"]+$/.test(line) && onInternet(line) && !/\.(m3u8?|pls|xspf|asx)(\?.*)?$/i.test(line)) {
                 var low = title.toLowerCase()
                 if (!seen["n " + low] && !seen["u " + line]) {
                     all.push([title, line])

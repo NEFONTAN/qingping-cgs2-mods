@@ -112,28 +112,38 @@ fetch() {
     q="http://$h/m3u/stations/search?countrycode=RU&codec=MP3&hidebroken=true&$1"
     # one server for all the pages: the catalogue's servers order equally heard stations differently
     ip=$(curl -sS -m 12 -o /dev/null -w '%{remote_ip}' http://$h/json/stats 2>/dev/null)
-    : > $LIST.new
+    new=$LIST.new$2
+    page=$LIST.page$2
+    : > $new
     i=0
     bad=0
     end=
-    while [ $i -lt 20 ] && [ $bad -le 3 ]; do
-        if page=$(curl -sS -m 12 -A cgs2-radio/1 ${ip:+--resolve $h:80:$ip} "$q&limit=150&offset=$((i * 150))" 2>/dev/null); then
-            case $page in
-            *'#EXTINF'*) echo "$page" >> $LIST.new; i=$((i + 1)) ;;
-            *) end=1; break ;;
-            esac
-        else
+    # /tmp is memory and the servers are strangers: no page and no list grows past what it should be
+    while [ $i -lt 20 ] && [ $bad -le 3 ] && [ $(wc -c < $new) -lt 1500000 ]; do
+        { curl -sS -m 12 -A cgs2-radio/1 ${ip:+--resolve $h:80:$ip} "$q&limit=150&offset=$((i * 150))" 2>/dev/null
+          echo $? > $page.code; } | head -c 300000 > $page
+        if [ "$(cat $page.code)" != 0 ]; then
             bad=$((bad + 1))
+        elif grep -q '#EXTINF' $page; then
+            cat $page >> $new
+            echo >> $new
+            i=$((i + 1))
+        else
+            end=1
+            break
         fi
     done
-    [ -n "$end" ] || echo '#FAILED' >> $LIST.new
-    printf '#END %s\n' "$1" >> $LIST.new
-    mv $LIST.new $LIST
+    [ -n "$end" ] || [ $(wc -c < $new) -ge 1500000 ] || echo '#FAILED' >> $new
+    printf '#END %s\n' "$1" >> $new
+    mv $new $LIST
+    rm -f $page $page.code
 }
 
 trap 'stop; exit 0' INT TERM HUP
 say off
 beat=0
+turn=0
+fetcher=
 quick=0 # looks left at the quicker pace: questions to the catalogue come in a row
 while true; do
     asked
@@ -169,7 +179,11 @@ while true; do
     if [ -s $WANT ]; then
         question=$(cat $WANT)
         rm -f $WANT
-        fetch "$question" &
+        [ -z "$fetcher" ] || kill $fetcher 2>/dev/null # the earlier question is not waited for any more
+        rm -f $LIST.new* $LIST.page*
+        turn=$((turn + 1))
+        fetch "$question" $turn &
+        fetcher=$!
         quick=50
     fi
     # a tap is heard at once while it plays; silent, a second is soon enough and costs less

@@ -37,6 +37,7 @@ QChildPage {
     function failure(why) {
         return why === "download" ? qsTranslate("SystemUpdatePage", "Download failed")
              : why === "firmware" ? qsTr("Not for your firmware")
+             : why === "battery" ? qsTr("Put the device on the charger")
              : why === "signature" ? qsTr("The file is damaged or not the author's")
              : qsTranslate("SystemUpdatePage", "Install failed")
     }

@@ -21,7 +21,7 @@ sha256 e35bbbb2c789d67ebbfbfe0d99f24c098617fc996c14fc68b45bc1978a81878e
 +                QNoticeItem {
 +                    Layout.fillWidth: true
 +                    implicitHeight: 80
-+                    text: qsTr("Get broadcasts and the station list from Radio Browser. Off: no outside requests")
++                    text: qsTr("Broadcasts come from the stations, their list from Radio Browser. Off: no outside requests")
 +                }
 +                QCategoryItem {
 +                    text: qsTr("Your own cloud")

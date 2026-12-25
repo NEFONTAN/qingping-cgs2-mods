@@ -112,7 +112,7 @@ def install(yes):
             stop("запасная копия файла запуска не заводская, ничего не заменено.")
         push(factory.replace(FACTORY_LINE.encode(), OUR_LINE.encode()), WATCHDOG)
     else:
-        adb("shell", "kill -9 $(pgrep -f '^sh /data/mods/battery.sh') 2>/dev/null", check=False)
+        adb("shell", "pkill -f '^sh /data/mods/battery.sh' 2>/dev/null", check=False)
         adb("shell", "pkill -f '^sh /data/mods/radio.sh' 2>/dev/null", check=False)
         adb("shell", "pkill -f '^sh /data/mods/update.sh' 2>/dev/null", check=False)
     # a full restart also for an update: restarting only the program once left a device hung
@@ -121,6 +121,11 @@ def install(yes):
     if not loaded():
         stop("доработки не загрузились. Запустите удаление (remove) и напишите, что произошло.")
     print("\nГотово. Настройки появились в обычных меню прибора.")
+
+
+# an older helper may not have had the time to undo its "charging off"
+CHARGER_BACK = ('[ "$(i2cget -f -y 0 0x20 0xe4 2>/dev/null)" = 0x20 ] && i2cset -f -y 0 0x20 0xe4 0xa0 && '
+                "i2cset -f -y 0 0x20 0xe6 0x00 && sleep 0.5 && i2cset -f -y 0 0x20 0xe6 0x40; ")
 
 
 def remove(yes):
@@ -132,7 +137,7 @@ def remove(yes):
         push(restored, WATCHDOG)
     spare = " %s.orig" % WATCHDOG if device_sha(WATCHDOG) in WATCHDOG_SHA256 else ""
     adb("shell", "pkill -f '^sh /data/mods/radio.sh'; pkill -f '^sh /data/mods/update.sh'; "
-        "pkill -f '^sh /data/mods/battery.sh'; sleep 6; rm -rf /data/mods /data/mods.prev /data/mods.bad /data/mods.new "
+        "pkill -f '^sh /data/mods/battery.sh'; sleep 6; " + CHARGER_BACK + "rm -rf /data/mods /data/mods.prev /data/mods.bad /data/mods.new "
         "/data/etc/mods.ini /tmp/qp_battery /tmp/qp_outdoor.json /tmp/qp_radio* /tmp/qp_update*%s; sync" % spare,
         check=False)
     reboot_and_wait()

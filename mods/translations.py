@@ -223,14 +223,15 @@ add('SecondScreenPage', {
 })
 add('ThirdMqttPage', {
     'Internet radio': 'Интернет-радио',
-    'Get broadcasts and the station list from Radio Browser. Off: no outside requests':
-        'Получать эфир и список станций (Radio Browser). Выключено: сторонних запросов нет',
+    'Broadcasts come from the stations, their list from Radio Browser. Off: no outside requests':
+        'Эфир идёт от самих станций, их список из Radio Browser. Выключено: сторонних запросов нет',
 })
 add('RadioIsland', {'Volume': 'Громкость'})
 add('AddonButton', {'Check add-ons': 'Проверить доработки'})
 add('AddonUpdatePage', {
     'Add-ons': 'Доработки', 'Not for your firmware': 'Не подходит к вашей прошивке',
     "The file is damaged or not the author's": 'Файл повреждён или чужой',
+    'Put the device on the charger': 'Поставьте прибор на зарядку',
 })
 add('RadioPage', {
     'Radio': 'Радио', 'Stations': 'Станции', 'Volume': 'Громкость',

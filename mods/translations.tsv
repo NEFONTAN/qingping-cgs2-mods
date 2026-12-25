@@ -233,12 +233,13 @@ SecondLower	Rates and quotes are switched off in "Privacy"	Курсы выклю
 SecondScreenPage	Rates and quotes	Курсы и котировки
 SecondScreenPage	First switch on "Rates and quotes" in "Privacy"	Сначала включите «Курсы и котировки» в «Приватности»
 ThirdMqttPage	Internet radio	Интернет-радио
-ThirdMqttPage	Get broadcasts and the station list from Radio Browser. Off: no outside requests	Получать эфир и список станций (Radio Browser). Выключено: сторонних запросов нет
+ThirdMqttPage	Broadcasts come from the stations, their list from Radio Browser. Off: no outside requests	Эфир идёт от самих станций, их список из Radio Browser. Выключено: сторонних запросов нет
 RadioIsland	Volume	Громкость
 AddonButton	Check add-ons	Проверить доработки
 AddonUpdatePage	Add-ons	Доработки
 AddonUpdatePage	Not for your firmware	Не подходит к вашей прошивке
 AddonUpdatePage	The file is damaged or not the author's	Файл повреждён или чужой
+AddonUpdatePage	Put the device on the charger	Поставьте прибор на зарядку
 RadioPage	Radio	Радио
 RadioPage	Stations	Станции
 RadioPage	Volume	Громкость

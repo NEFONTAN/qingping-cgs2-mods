@@ -3,6 +3,15 @@
 M=/data/mods
 APP=/qingping/bin/QingSnow2App
 
+# where the charge limit helper is not going to run, its "charging off" must not stay behind
+charger_back() {
+    [ "$(i2cget -f -y 0 0x20 0xe4 2>/dev/null)" = 0x20 ] || return 0
+    i2cset -f -y 0 0x20 0xe4 0xa0
+    i2cset -f -y 0 0x20 0xe6 0x00 # the charger starts again only after the cable input is cycled
+    sleep 0.5
+    i2cset -f -y 0 0x20 0xe6 0x40
+}
+
 # three starts in a row that did not live two minutes: factory behaviour until reinstalled
 fails=$(cat $M/fails 2>/dev/null)
 case $fails in
@@ -14,6 +23,7 @@ if [ "$fails" -ge 3 ] && [ -e $M/fresh ] && [ -d $M.prev ]; then
     mv $M $M.bad && mv $M.prev $M && echo 0 > $M/fails && fails=0
 fi
 if [ -e $M/disabled ] || [ "$fails" -ge 3 ]; then
+    charger_back
     exec $APP "$@"
 fi
 echo $((fails + 1)) > $M/fails
@@ -36,7 +46,9 @@ sync
 ) </dev/null >/dev/null 2>&1 &
 
 # the charge limit helper writes to the charger chip: only on the firmware it was made for
-if [ "$(wc -c < $APP)" -eq 5852584 ] && ! pgrep -f "^sh $M/battery.sh" >/dev/null; then
+if [ "$(wc -c < $APP)" -ne 5852584 ]; then
+    charger_back
+elif ! pgrep -f "^sh $M/battery.sh" >/dev/null; then
     setsid sh $M/battery.sh </dev/null >/dev/null 2>&1 &
 fi
 # internet radio and updates of the add-on: each waits for the screens to ask

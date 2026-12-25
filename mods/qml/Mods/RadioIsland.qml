@@ -93,6 +93,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 elide: Text.ElideRight
                 font.pixelSize: 24
+                textFormat: Text.PlainText
                 text: radio.name
             }
             RadioBars {
@@ -120,6 +121,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
                 font.pixelSize: 44
+                textFormat: Text.PlainText
                 text: radio.name
             }
             QText {

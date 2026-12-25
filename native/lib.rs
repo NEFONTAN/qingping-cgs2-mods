@@ -142,7 +142,7 @@ fn monotonic_seconds() -> i64 {
 }
 
 fn setting(key: &[u8], default: i32) -> i32 {
-    let mut buf = [0u8; 1024];
+    let mut buf = [0u8; 8192]; // the radio's favourites make the file long
     let n = read_file(b"/data/etc/mods.ini\0", &mut buf);
     parse_setting(&buf[..n], key, default)
 }
