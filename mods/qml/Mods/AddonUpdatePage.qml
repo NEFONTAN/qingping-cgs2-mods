@@ -3,8 +3,7 @@ import Qing.Controls 1.0
 import Qing.Frames 1.0
 import "qrc:/Modules/SystemUpdate"
 
-// Updating the add-on itself from its releases on GitHub, looking like the factory firmware page (its sign, its
-// words). update.sh on the device does the work: asked through /tmp/qp_update.want, it answers in
+// The add-on's own updates. update.sh does the work: asked through /tmp/qp_update.want, it answers in
 // /tmp/qp_update_status. Nothing goes out without a tap here.
 QChildPage {
     id: page

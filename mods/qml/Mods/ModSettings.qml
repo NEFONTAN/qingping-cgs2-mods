@@ -35,9 +35,9 @@ Settings {
     property int swapFirst: 60       // seconds
     property int swapSecond: 10
     property int swapPause: 60       // after a touch
-    property bool marketOn: false    // rates and quotes from the internet
+    property bool marketOn: false
     property string marketCards: "usd,eur,cny" // the cards of "Rates and quotes" on the second screen
-    property bool radioOn: false     // internet radio: its button on the third screen
+    property bool radioOn: false
     property int radioVolume: 40     // 0..100
     property string radioFavorites: "" // JSON [[name, stream], ...]; empty: the stations the radio comes with
     property string radioLast: ""      // JSON [name, stream] of the station on the screen

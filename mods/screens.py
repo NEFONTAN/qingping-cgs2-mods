@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import translations  # noqa: E402
 
-# Qt resource tables with the screens inside QingSnow2App 4.5.6_0182: file offsets of (tree, names, data), version
+# Qt resource tables with the screens inside QingSnow2App 4.5.6_0182 and _0175: file offsets of (tree, names, data), version
 BUNDLES = [(0x228910, 0x22A254, 0x22C65E, 3), (0x3A9BC1, 0x3A9AF1, 0x3A9C87, 3)]
 DIRECTORY, COMPRESSED = 0x02, 0x01
 

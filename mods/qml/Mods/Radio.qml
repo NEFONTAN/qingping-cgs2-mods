@@ -92,7 +92,8 @@ Item {
             select(favourites[i < 0 ? (by > 0 ? 0 : n - 1) : (i + by + n) % n])
     }
 
-    // every MP3 station of the country from the open catalogue radio-browser.info, most liked first. The whole country is asked for, so the request tells nothing about where we are.
+    // every MP3 station of the country from radio-browser.info, most liked first. The whole country is asked
+    // for, so the request tells nothing about where we are.
     property var catalogue: []
     property string catalogueState: "" // "", "wait", "ready" or "error"
     // the filter of the catalogue: a genre ("" all of them, "local" those of the weather's town) and what
@@ -304,7 +305,6 @@ Item {
         }
     }
 
-    // the word to radio.sh, written at once
     function tell() {
         put("qp_radio.ini", "url=" + url + "\nvolume=" + volume + "\n")
     }
@@ -314,7 +314,7 @@ Item {
         tell()
     }
     onVolumeChanged: tell()
-    Component.onCompleted: tell() // silence after a restart of the screens
+    Component.onCompleted: tell() // silence after a restart. run.sh takes this file as the sign the screens came up
 
     function read(file, done) {
         var request = new XMLHttpRequest()

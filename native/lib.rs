@@ -1,5 +1,5 @@
-//! Add-on for QingSnow2App 4.5.6_0182, loaded with LD_PRELOAD. The program file is not changed.
-//! Screens: registers the pack built by screens.py before the program's own resources, so ours win.
+//! Add-on for QingSnow2App of 4.5.6_0182 and _0175, loaded with LD_PRELOAD. The program file is not changed.
+//! Screens: registers the pack built by screens.py or qpbuild before the program's own resources, so ours win.
 //! Code: patches a few instructions in memory, only if every one of them is exactly as expected.
 #![no_std]
 

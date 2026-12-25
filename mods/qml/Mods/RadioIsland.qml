@@ -84,7 +84,7 @@ Item {
             }
         }
 
-        Item { // folded
+        Item {
             anchors.fill: parent
             visible: !island.open
             QText {
@@ -104,7 +104,7 @@ Item {
             }
         }
 
-        Item { // open
+        Item {
             anchors.fill: parent
             visible: island.open
             opacity: pill.width > 600 ? 1 : 0
