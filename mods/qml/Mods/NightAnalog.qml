@@ -39,7 +39,7 @@ Item {
         case "tvoc":
             return sensor(airdataController.airTVOC, "eTVOC")
         case "noise":
-            return sensor(airdataController.airNOISE, "dB")
+            return sensor(airdataController.airNoise, "dB")
         case "outtemp":
             return [w.isValid ? w.temperature + "°" : "- -", qsTr("outside")]
         case "aqi":

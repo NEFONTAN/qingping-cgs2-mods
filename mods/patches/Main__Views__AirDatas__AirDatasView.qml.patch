@@ -4,11 +4,45 @@ sha256 78e5146ea5106046bcfd92fdb1d9fe36c51621b107360ab943eadad86fd7a152
 +import "qrc:/Mods"
 @ 16 0
 +        visible: mods.mainView < 2
-@ 222 0
+@ 35 1
++                    sensorName: largeSet.main()
+@ 37 2
++                    secondary: sencondarySensors[largeSet.main()]
++                    primary: largeSet.reading(largeSet.main())
+@ 53 4
++                function fill() {
++                    clear()
++                    largeSet.places().forEach(function (sensorName){
+@ 59 3
++                                   state: "deactivated"
+@ 64 1
+@ 66 0
++                Component.onCompleted: fill()
+@ 186 2
++                    primary: largeSet.reading(model.name)
++                    secondary: sencondarySensors[model.name]
+@ 189 0
++                    visible: model.name !== ""
+@ 216 1
++                        largeSet.picked(card.sensorName)
+@ 220 0
++        }
++    }
++    LargeSet { id: largeSet }
++    Connections {
++        target: mods
++        onLargeSetChanged: refill()
++        onMainViewChanged: refill()
++    }
++    function refill() {
++        model.fill()
++        pathView.currentIndex = 0
++        var name = largeSet.main()
++        mainCard.primary = largeSet.reading(name)
++        mainCard.secondary = sencondarySensors[name]
++    }
 +    Loader {
 +        active: mods.mainView >= 2
 +        sourceComponent: BigView {
 +            kind: mods.mainView
 +            onTapped: mainCard.gotoPage(airType, true)
-+        }
-+    }

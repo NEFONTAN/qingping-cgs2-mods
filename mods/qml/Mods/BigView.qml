@@ -15,14 +15,17 @@ Item {
                                             : [[16, 78, 688, 200], [16, 291, 688, 200], [16, 504, 688, 200]]
     signal tapped(int airType)
 
+    Clock { id: clock }
+
     function sensor(id) {
         switch (id) {
+        case "time": return clock
         case "temp": return airdataController.airTEMP
         case "humi": return airdataController.airHUMI
         case "pm25": return airdataController.airPM25
         case "pm10": return airdataController.airPM10
         case "tvoc": return airdataController.airTVOC
-        case "noise": return airdataController.airNOISE
+        case "noise": return airdataController.airNoise
         }
         return airdataController.airCO2
     }

@@ -19,7 +19,7 @@ BigCard {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 4
         QText { font.pixelSize: 54; text: row.reading.name }
-        QText { font.pixelSize: 34; opacity: 0.6; text: row.reading.unitString }
+        QText { visible: text !== ""; font.pixelSize: 34; opacity: 0.6; text: row.reading.unitString }
         QText {
             visible: row.showGrade && text !== ""
             font.pixelSize: 30

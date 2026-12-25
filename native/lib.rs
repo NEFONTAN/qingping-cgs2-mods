@@ -36,12 +36,14 @@ const OL_STOP_RECOVERED: usize = 0x599068; // over-limit code: bl stopPlay when 
 const OL_STOP_BUTTON: usize = 0x60b614; // overLimitManager.stopPlay() from the screens
 const PLAY_OVERLIMIT: usize = 0x58eae4;
 const PLAY_RINGTONE: usize = 0x58e6c8;
+const TEST_ALARM: usize = 0x58d650; // playAlarmVolumeSound(): the volume page's own way to sound
+const TEST_WARNING: usize = 0x58d6f8; // playOverlimitVolumeSound()
 const PM_REFRESH: usize = 0x544fe8;
 const TIME_IN_RANGE: usize = 0x545a30;
 const FROM_JSON_CALL: usize = 0x5cca98; // HttpRunner::sendFinished: bl QJsonDocument::fromJson(reply, &error)
 const PLT_FROM_JSON: usize = 0x4166b0;
 
-const EXPECTED: [(usize, u32); 22] = [
+const EXPECTED: [(usize, u32); 24] = [
     (GET_BRIGHTNESS, 0x7100_0c3f),
     (TARGET_CALL, 0x97ff_fe10),
     (PLT_REGISTER_RESOURCE, 0xd000_22d0),
@@ -59,6 +61,8 @@ const EXPECTED: [(usize, u32); 22] = [
     (OL_STOP_BUTTON, 0x97fe_0863),
     (PLAY_OVERLIMIT, 0xbd40_6c00),
     (PLAY_RINGTONE, 0xa9b6_7bfd),
+    (TEST_ALARM, 0xa9ba_7bfd),
+    (TEST_WARNING, 0xa9ba_7bfd),
     (PM_REFRESH, 0xa9b6_7bfd),
     (TIME_IN_RANGE, 0xa9bc_7bfd),
     (STOP_PLAY, 0xa9bb_7bfd),
@@ -91,6 +95,8 @@ const SYS_CLOCK_GETTIME: usize = 113;
 const SYS_MMAP: usize = 222;
 const SYS_MPROTECT: usize = 226;
 const SYS_RENAMEAT: usize = 38;
+const SYS_NANOSLEEP: usize = 101;
+const SYS_KILL: usize = 129;
 const AT_FDCWD: usize = -100isize as usize;
 
 fn log(msg: &[u8]) {
@@ -187,6 +193,39 @@ unsafe extern "C" fn hook_target(this: *mut u8, lux: i32) -> i32 {
     }
 }
 
+const OUTPUT: &[u8] = b"/proc/asound/card0/pcm0p/sub0/status\0";
+const RADIO_PLAYER: &[u8] = b"aplay\0-q\0-t\0raw\0"; // how radio.sh starts it
+
+/// The sound output takes one program at a time. When the radio's player holds it, it is stopped before the
+/// device plays a sound of its own (an alarm, a warning); radio.sh brings the radio back when the output is free.
+unsafe fn free_output() {
+    let mut status = [0u8; 256];
+    let n = read_file(OUTPUT, &mut status);
+    let Some(owner) = number(&status[..n], b"owner_pid") else {
+        return; // nobody plays
+    };
+    let owner = (owner / 1000) as usize;
+    let mut path = [0u8; 32];
+    let mut at = 0;
+    put(&mut path, &mut at, b"/proc/");
+    put_number(&mut path, &mut at, owner as u64);
+    put(&mut path, &mut at, b"/cmdline\0");
+    let mut line = [0u8; 64];
+    let m = read_file(&path, &mut line);
+    if !line[..m].starts_with(RADIO_PLAYER) {
+        return;
+    }
+    syscall6(SYS_KILL, owner, 9, 0, 0, 0, 0);
+    let pause = [0i64, 5_000_000]; // 5 ms
+    for _ in 0..40 {
+        let n = read_file(OUTPUT, &mut status);
+        if status[..n].starts_with(b"closed") {
+            break;
+        }
+        syscall6(SYS_NANOSLEEP, pause.as_ptr() as usize, 0, 0, 0, 0, 0);
+    }
+}
+
 type Play = unsafe extern "C" fn(*mut u8, *const u8, u32);
 type SetInterval = unsafe extern "C" fn(*mut u8, i32);
 static mut ORIG_OVERLIMIT: usize = 0;
@@ -238,6 +277,7 @@ unsafe extern "C" fn hook_overlimit(this: *mut u8, path: *const u8, looped: u32)
             return;
         }
     }
+    free_output();
     let orig: Play = core::mem::transmute(ORIG_OVERLIMIT);
     orig(this, path, looped);
     ALARM_STARTED = false;
@@ -251,11 +291,26 @@ unsafe extern "C" fn hook_overlimit(this: *mut u8, path: *const u8, looped: u32)
 unsafe extern "C" fn hook_ringtone(this: *mut u8, path: *const u8, looped: u32) {
     let set: SetInterval = core::mem::transmute(PLT_TIMER_SET_INTERVAL);
     set(ringtone_timer(this), FACTORY_STOP_MS);
+    free_output();
     let orig: Play = core::mem::transmute(ORIG_RINGTONE);
     orig(this, path, looped)
 }
 
 type Runner = unsafe extern "C" fn(*mut u8);
+static mut ORIG_TEST_ALARM: usize = 0;
+static mut ORIG_TEST_WARNING: usize = 0;
+
+unsafe extern "C" fn hook_test_alarm(this: *mut u8) {
+    free_output();
+    let orig: Runner = core::mem::transmute(ORIG_TEST_ALARM);
+    orig(this)
+}
+
+unsafe extern "C" fn hook_test_warning(this: *mut u8) {
+    free_output();
+    let orig: Runner = core::mem::transmute(ORIG_TEST_WARNING);
+    orig(this)
+}
 static mut ORIG_PM_REFRESH: usize = 0;
 static mut CYCLE_START: i64 = -1;
 static mut POWERED_SINCE: i64 = -1;
@@ -264,7 +319,7 @@ const WARMUP_SECONDS: i64 = 30;
 fn pm_cycle(mode: i32) -> Option<(i64, i64)> {
     match mode {
         1 => Some((5 * 60, 30 * 60)),
-        2 => Some((10 * 60, 60 * 60)),
+        2 => Some((5 * 60, 60 * 60)),
         _ => None,
     }
 }
@@ -497,16 +552,22 @@ unsafe fn install_hooks() -> bool {
     ORIG_OVERLIMIT = trampoline(v + 64, PLAY_OVERLIMIT);
     ORIG_RINGTONE = trampoline(v + 72, PLAY_RINGTONE);
     ORIG_PM_REFRESH = trampoline(v + 80, PM_REFRESH);
+    let test_alarm = veneer(v + 160, hook_test_alarm as *const () as usize);
+    let test_warning = veneer(v + 176, hook_test_warning as *const () as usize);
+    ORIG_TEST_ALARM = trampoline(v + 192, TEST_ALARM);
+    ORIG_TEST_WARNING = trampoline(v + 200, TEST_WARNING);
     if syscall6(SYS_MPROTECT, VENEER_AREA, 0x1000, 5, 0, 0, 0) != 0 {
         return false;
     }
-    flush(VENEER_AREA, 160);
+    flush(VENEER_AREA, 208);
 
     write_code(AUTO_BRIGHTNESS_TAIL, branch(AUTO_BRIGHTNESS_TAIL, brightness));
     write_code(SCREEN_ON_TAIL, branch(SCREEN_ON_TAIL, brightness));
     write_code(TARGET_CALL, branch(TARGET_CALL, target) | 0x8000_0000); // bl
     write_code(PLAY_OVERLIMIT, branch(PLAY_OVERLIMIT, overlimit));
     write_code(PLAY_RINGTONE, branch(PLAY_RINGTONE, ringtone));
+    write_code(TEST_ALARM, branch(TEST_ALARM, test_alarm));
+    write_code(TEST_WARNING, branch(TEST_WARNING, test_warning));
     write_code(PM_REFRESH, branch(PM_REFRESH, pm));
     write_code(PLAY_ALARM_TAIL, branch(PLAY_ALARM_TAIL, alarm));
     write_code(OL_STOP_RECOVERED, branch(OL_STOP_RECOVERED, silence) | 0x8000_0000); // bl

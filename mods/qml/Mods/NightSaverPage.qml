@@ -2,12 +2,13 @@ import QtQuick 2.0
 import Qing.Frames 1.0
 import Qing.Controls 1.0
 import Qing.Snow 1.0
+import "qrc:/Modules/Screen"
 import "common.js" as Common
 
 QTimerSchedule {
     id: control
     title: qsTr("Night saver")
-    switchText: qsTr("Another saver by the clock")
+    switchText: qsTr("Turn on at night")
     timer: nightHours
 
     function saverName(value) {
@@ -27,10 +28,9 @@ QTimerSchedule {
         }
         return 0
     }
+    // only what can keep the clock out of sight now
     function warning() {
         var lines = []
-        if (screenManager.screenSaverInterval === Screen.NeverInterval)
-            lines.push(qsTr("Start: \"Never\" - no saver will start."))
         var off = datetimeManager.nightTimer
         if (off.enabled) {
             for (var m = 0; m < 1440; m++) {
@@ -42,12 +42,12 @@ QTimerSchedule {
                 }
             }
         }
-        var mains = minutesOf(screenManager.screenOffChargingInterval)
-        if (mains)
-            lines.push(qsTr("On power the screen goes dark %1 min after the last touch.").arg(mains))
-        var battery = minutesOf(screenManager.screenOffDischargeInterval)
-        if (battery)
-            lines.push(qsTr("On battery the screen goes dark %1 min after the last touch.").arg(battery))
+        var charging = batteryManager.isCharging
+        var minutes = minutesOf(charging ? screenManager.screenOffChargingInterval
+                                         : screenManager.screenOffDischargeInterval)
+        if (minutes)
+            lines.push((charging ? qsTr("On power the screen goes dark %1 min after the last touch.")
+                                 : qsTr("On battery the screen goes dark %1 min after the last touch.")).arg(minutes))
         return lines.join("\n")
     }
 
@@ -77,9 +77,9 @@ QTimerSchedule {
         Column {
             spacing: 20
             QOptionItem {
-                name: qsTr("Saver")
+                name: qsTr("Show at night")
                 childText: control.saverName(mods.nightSaver)
-                onClicked: control.mainStackView.push(saverPage)
+                onClicked: control.mainStackView.push(nightList)
             }
             Rectangle {
                 readonly property string text: control.warning()
@@ -102,28 +102,13 @@ QTimerSchedule {
         }
     }
 
+    // the standard page with all the savers, their settings and the preview, choosing for the night
     Component {
-        id: saverPage
-        QChildPage {
-            title: qsTr("Night saver")
+        id: nightList
+        ScreenSaverPage {
+            night: true
+            title: qsTr("What to show at night")
             onExited: control.mainStackView.pop()
-            QComboBox {
-                x: 30
-                width: 660
-                height: 500
-                model: ListModel {
-                    id: savers
-                }
-                currentValue: mods.nightSaver
-                onCurrentValueChanged: if (savers.count && currentValue !== mods.nightSaver) mods.nightSaver = currentValue
-                Component.onCompleted: {
-                    var values = [101, 102, Screen.AnalogClockCustomSaver, Screen.FlipClockWithReadingsSaver,
-                                  Screen.FlipClockSaver]
-                    for (var i = 0; i < values.length; i++)
-                        savers.append({"text": control.saverName(values[i]), "value": values[i]})
-                    height = 500
-                }
-            }
         }
     }
 }

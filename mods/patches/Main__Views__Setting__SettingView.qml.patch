@@ -1,0 +1,15 @@
+file Main/Views/Setting/SettingView.qml
+sha256 6fbe2d84a3228813e044e918a6cea0eb788ff2139a94b3ab0bfc11a7c2dcdf02
+@ 7 0
++import "qrc:/Mods"
+@ 12 0
++        id: buttons
+@ 59 0
++    MediaButton { // internet radio, between the four
++        anchors.centerIn: buttons
++        size: control.buttonSize
++        icon: "radio"
++        visible: mods.radioOn
++        onClicked: openPage("qrc:/Mods/RadioPage.qml")
++    }
++

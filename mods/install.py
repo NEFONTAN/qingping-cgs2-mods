@@ -69,17 +69,6 @@ def reboot_and_wait():
     stop("прибор не вернулся за 6 минут. Проверьте его и запустите --check.")
 
 
-def restart_program():
-    # from its fifth start since boot the factory watchdog reboots the device if the program
-    # has to be started again less than a minute after the previous start
-    age = adb("shell", "ps -o etimes= -p $(pidof QingSnow2App)", check=False).strip()
-    if age.isdigit() and int(age) < 90:
-        time.sleep(90 - int(age))
-    adb("shell", "kill -9 $(pgrep -f '^sh /data/mods/battery.sh') 2>/dev/null; sync; "
-        "kill $(pidof QingSnow2App)", check=False)
-    time.sleep(30)
-
-
 def loaded():
     pid = (adb("shell", "pidof QingSnow2App", check=False).split() or [""])[0]
     if not pid or "libqpmods" not in adb("shell", "cat /proc/%s/maps" % pid, check=False):
@@ -107,12 +96,14 @@ def install(yes):
         stop("программа не скачалась с прибора целиком, запустите ещё раз.")
     files = {"screens.bin": screens.pack(app)}
     for name, folder in (("libqpmods.so", HERE), ("run.sh", os.path.join(HERE, "device")),
-                         ("battery.sh", os.path.join(HERE, "device"))):
+                         ("battery.sh", os.path.join(HERE, "device")), ("radio.sh", os.path.join(HERE, "device")),
+                         ("qpmeter", HERE), ("qpbuild", HERE), ("update.sh", os.path.join(HERE, "device")),
+                         ("VERSION", HERE)):
         with open(os.path.join(folder, name), "rb") as f:
             data = f.read()
-        files[name] = data.replace(b"\r\n", b"\n") if name.endswith(".sh") else data
+        files[name] = data.replace(b"\r\n", b"\n") if name.endswith((".sh", "VERSION")) else data
     print("Копирую на прибор...")
-    adb("shell", "mkdir -p /data/mods; rm -f /data/mods/disabled; echo 0 > /data/mods/fails")
+    adb("shell", "mkdir -p /data/mods; rm -f /data/mods/disabled /data/mods/fresh; echo 0 > /data/mods/fails")
     for name, data in files.items():
         push(data, "/data/mods/" + name)
     if state == "factory":
@@ -120,10 +111,13 @@ def install(yes):
         if device_sha(WATCHDOG + ".orig") not in WATCHDOG_SHA256:
             stop("запасная копия файла запуска не заводская, ничего не заменено.")
         push(factory.replace(FACTORY_LINE.encode(), OUR_LINE.encode()), WATCHDOG)
-        reboot_and_wait()
-        time.sleep(20)
     else:
-        restart_program()
+        adb("shell", "kill -9 $(pgrep -f '^sh /data/mods/battery.sh') 2>/dev/null", check=False)
+        adb("shell", "pkill -f '^sh /data/mods/radio.sh' 2>/dev/null", check=False)
+        adb("shell", "pkill -f '^sh /data/mods/update.sh' 2>/dev/null", check=False)
+    # a full restart also for an update: restarting only the program once left a device hung
+    reboot_and_wait()
+    time.sleep(20)
     if not loaded():
         stop("доработки не загрузились. Запустите удаление (remove) и напишите, что произошло.")
     print("\nГотово. Настройки появились в обычных меню прибора.")
@@ -137,8 +131,10 @@ def remove(yes):
     if restored != current:
         push(restored, WATCHDOG)
     spare = " %s.orig" % WATCHDOG if device_sha(WATCHDOG) in WATCHDOG_SHA256 else ""
-    adb("shell", "pkill -f '^sh /data/mods/battery.sh'; sleep 6; rm -rf /data/mods /data/etc/mods.ini "
-        "/tmp/qp_battery /tmp/qp_outdoor.json%s; sync" % spare, check=False)
+    adb("shell", "pkill -f '^sh /data/mods/radio.sh'; pkill -f '^sh /data/mods/update.sh'; "
+        "pkill -f '^sh /data/mods/battery.sh'; sleep 6; rm -rf /data/mods /data/mods.prev /data/mods.bad /data/mods.new "
+        "/data/etc/mods.ini /tmp/qp_battery /tmp/qp_outdoor.json /tmp/qp_radio* /tmp/qp_update*%s; sync" % spare,
+        check=False)
     reboot_and_wait()
     print("\nГотово: прибор работает как с завода.")
 

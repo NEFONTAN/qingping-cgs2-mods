@@ -1,0 +1,4 @@
+file Modules/SystemUpdate/CheckUpdate.qml
+sha256 9910992c821a2c209440d43a40db286803dfaeaacf689b94c99f0c1caf40c4a6
+@ 18 1
++        anchors.topMargin: 60

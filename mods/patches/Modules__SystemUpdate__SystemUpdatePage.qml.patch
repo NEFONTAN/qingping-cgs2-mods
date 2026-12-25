@@ -13,6 +13,21 @@ sha256 9d6c721d0b92723b239e5e053874473e106f9a7c23f343510560b19675ef9828
 +    }
 @ 18 1
 +                    control.askToUpdate();
+@ 26 0
++        }
++        AddonButton {
++            anchors.horizontalCenter: parent.horizontalCenter
++            anchors.bottom: parent.bottom
++            anchors.bottomMargin: 130
++            visible: updateController.state !== UpdateState.DownloadingState
++                     && updateController.state !== UpdateState.InstallingState
++            onClicked: control.mainStackView.push(addonPage)
++        }
++    }
++    Component {
++        id: addonPage
++        AddonUpdatePage {
++            onExited: control.mainStackView.pop()
 @ 38 1
 +                        control.askToUpdate();
 @ 43 0

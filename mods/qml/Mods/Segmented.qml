@@ -25,6 +25,10 @@ Rectangle {
                 color: control.values[index] === control.value ? "#00C853" : "transparent"
                 QText {
                     anchors.centerIn: parent
+                    width: parent.width - 20 // a long label gets smaller instead of touching the edges
+                    horizontalAlignment: Text.AlignHCenter
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: 20
                     font.pixelSize: 28
                     text: control.labels[index]
                 }

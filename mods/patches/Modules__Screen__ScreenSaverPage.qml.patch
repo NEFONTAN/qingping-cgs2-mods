@@ -3,8 +3,15 @@ sha256 c0825d5a7bd285c01d7a4523f2da5a4a80481122f703aab81da8d7dc1d1ec743
 @ 6 0
 +import "qrc:/Mods"
 +import "qrc:/Mods/common.js" as Common
-@ 17 0
-+            anchors.bottomMargin: 24
+@ 9 0
++    property bool night: false // opened from "Night saver": the choice is for the night, no "Start"
+@ 17 1
++            anchors.bottomMargin: control.night ? 12 : 24
++            spacing: control.night ? 6 : 20
+@ 19 0
++                visible: !control.night
+@ 39 0
++                visible: !control.night
 @ 44 0
 +                clip: true
 +                plainValues: [101]
@@ -18,8 +25,12 @@ sha256 c0825d5a7bd285c01d7a4523f2da5a4a80481122f703aab81da8d7dc1d1ec743
 +                        value: 102
 +                    }
 @ 58 2
-+                currentValue: mods.ownSaver ? 100 + mods.ownSaver : screenManager.screenSaver
++                currentValue: control.night ? mods.nightSaver : mods.ownSaver ? 100 + mods.ownSaver : screenManager.screenSaver
 +                onCurrentValueChanged: {
++                    if (control.night) {
++                        mods.nightSaver = currentValue
++                        return
++                    }
 +                    if (currentValue > 100) {
 +                        mods.ownSaver = currentValue - 100
 +                    } else {
@@ -28,14 +39,21 @@ sha256 c0825d5a7bd285c01d7a4523f2da5a4a80481122f703aab81da8d7dc1d1ec743
 +                    }
 +                }
 @ 61 0
++                    if (control.night)
++                        mods.nightSaver = value
 +                    if (value > 100) {
 +                        if (value === 102)
 +                            control.mainStackView.push(nightDialPage)
 +                        return
 +                    }
++                    if (control.night) {
++                        control.mainStackView.push(value === Screen.AnalogClockCustomSaver ? analogClockCustom : selectReadings)
++                        return
++                    }
 @ 75 1
 +                onClicked: {
 +                    saverPreview.on = true
++                    saverPreview.night = control.night
 +                    screenManager.previewScreenSaver()
 +                }
 @ 77 1
@@ -47,19 +65,3 @@ sha256 c0825d5a7bd285c01d7a4523f2da5a4a80481122f703aab81da8d7dc1d1ec743
 +    }
 +
 +    Component {
-+        id: nightSaverPage
-+        NightSaverPage {
-+            onExited: control.mainStackView.pop()
-+        }
-+    }
-+
-+    Component {
-@ 162 1
-+                contentHeight: 820
-@ 170 0
-+                    QOptionItem {
-+                        name: qsTr("Night saver")
-+                        childText: mods.nightEnabled ? Common.clock(mods.nightFrom) + "–" + Common.clock(mods.nightTo)
-+                                                     : qsTr("Off")
-+                        onClicked: control.mainStackView.push(nightSaverPage)
-+                    }

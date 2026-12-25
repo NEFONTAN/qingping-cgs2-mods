@@ -8,17 +8,44 @@ fails=$(cat $M/fails 2>/dev/null)
 case $fails in
 ''|*[!0-9]*) fails=0 ;;
 esac
+# an update over the air that did not come up: back to the version before it ("fresh" marks an untried one)
+if [ "$fails" -ge 3 ] && [ -e $M/fresh ] && [ -d $M.prev ]; then
+    rm -rf $M.bad
+    mv $M $M.bad && mv $M.prev $M && echo 0 > $M/fails && fails=0
+fi
 if [ -e $M/disabled ] || [ "$fails" -ge 3 ]; then
     exec $APP "$@"
 fi
 echo $((fails + 1)) > $M/fails
 sync
-(sleep 120; grep -q QingSnow2App /proc/$$/cmdline 2>/dev/null && echo 0 > $M/fails) </dev/null >/dev/null 2>&1 &
+# two minutes later: the program is alive. A fresh update must also have brought our screens up (they write
+# the radio's file at once), or the device goes back to the version before
+(
+    sleep 120
+    grep -q QingSnow2App /proc/$$/cmdline 2>/dev/null || exit
+    if [ ! -e $M/fresh ]; then
+        echo 0 > $M/fails
+    elif [ -e /tmp/qp_radio.ini ]; then
+        echo 0 > $M/fails
+        rm -f $M/fresh
+    else
+        echo 3 > $M/fails
+        sync
+        reboot
+    fi
+) </dev/null >/dev/null 2>&1 &
 
 # the charge limit helper writes to the charger chip: only on the firmware it was made for
 if [ "$(wc -c < $APP)" -eq 5852584 ] && ! pgrep -f "^sh $M/battery.sh" >/dev/null; then
     setsid sh $M/battery.sh </dev/null >/dev/null 2>&1 &
 fi
+# internet radio and updates of the add-on: each waits for the screens to ask
+for helper in radio update; do
+    if [ -f $M/$helper.sh ] && ! pgrep -f "^sh $M/$helper.sh" >/dev/null; then
+        setsid sh $M/$helper.sh </dev/null >/dev/null 2>&1 &
+    fi
+done
 
+rm -f /tmp/qp_radio.ini # the screens write it anew: that is how the check above knows they came up
 export LD_PRELOAD=$M/libqpmods.so
 exec $APP "$@"

@@ -38,7 +38,7 @@ BigCard {
         minimumPixelSize: 24
         fontSizeMode: Text.HorizontalFit
         opacity: 0.8
-        text: tile.reading.name + ", " + tile.reading.unitString
+        text: tile.reading.unitString ? tile.reading.name + ", " + tile.reading.unitString : tile.reading.name
     }
     QNumber {
         readonly property real room: tile.width - 24

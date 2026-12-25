@@ -1,0 +1,17 @@
+file Modules/OverLimit/OverLimitList.qml
+sha256 e275559386ddf61d45bee152572e3f67f6c2049ffac50d0ce5da0f1cc032d256
+@ 4 0
++import "qrc:/Mods"
+@ 12 0
++    signal quietClicked()
+@ 16 0
++        z: 1 // above the list, which now is there with no alerts too
+@ 23 1
++        header: Item {
++            width: 660
++            height: 110
++            QuietRow {
++                anchors.centerIn: parent
++                onClicked: overLimitListPage.quietClicked()
++            }
++        }

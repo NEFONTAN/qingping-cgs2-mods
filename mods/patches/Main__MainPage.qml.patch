@@ -1,0 +1,21 @@
+file Main/MainPage.qml
+sha256 7d3086894420d9e581171247fd33022632b0e9c092cb4fd066c2f6b54d016b6e
+@ 9 0
++import "qrc:/Mods"
+@ 143 0
++            RadioIsland {
++                z: 20
++            }
+@ 160 0
++    }
++    QtObject { Component.onCompleted: swapHost.page = control }
++    // The main screen on show ("" while a page is open over it), and a way to show another one. The path
++    // starts off the left edge, so the page on screen is the one after view.currentIndex.
++    function shownPage() {
++        return stackView.depth === 1 ? model.get((view.currentIndex + 1) % model.count).name : ""
++    }
++    function showPage(name) {
++        for (var i = 0; i < model.count; ++i)
++            if (model.get(i).name === name)
++                view.currentIndex = (i + model.count - 1) % model.count
++        saveCurrentPageIndexTimer.stop() // a change by the timer is not written to the flash

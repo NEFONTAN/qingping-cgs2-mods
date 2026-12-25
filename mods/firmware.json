@@ -624,6 +624,18 @@
 "print": "71f8acebeb0efb82"
 },
 {
+"key": "TEST_ALARM",
+"function": "_ZN15RingtoneManager20playAlarmVolumeSoundEv",
+"offset": 0,
+"print": "3c0461a204e4272a"
+},
+{
+"key": "TEST_WARNING",
+"function": "_ZN15RingtoneManager24playOverlimitVolumeSoundEv",
+"offset": 0,
+"print": "3b2a0c925b33b7ea"
+},
+{
 "key": "PM_REFRESH",
 "function": "_ZN10PM25Runner12refreshValueEv",
 "offset": 0,

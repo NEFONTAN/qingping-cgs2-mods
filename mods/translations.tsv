@@ -1,0 +1,333 @@
+AirEvalution	Temp Low	Низкая
+AirEvalution	Temp Slightly low	Чуть ниже нормы
+AirEvalution	Temp Slightly high	Чуть выше нормы
+AirEvalution	Temp High	Высокая
+AirEvalution	Neutral	Комфортно
+AirEvalution	Excellent	Отлично
+AirEvalution	Good	Хорошо
+AirEvalution	Good US	Хорошо
+AirEvalution	Moderate	Приемлемо
+AirEvalution	Slightly unhealthy	Вредно для чувствительных
+AirEvalution	Unhealthy	Вредно
+AirEvalution	Very unhealthy	Очень вредно
+AirEvalution	eu_fair	Неплохо
+AirEvalution	eu_moderate	Средне
+AirEvalution	eu_poor	Плохо
+AirEvalution	eu_very_poor	Очень плохо
+AirEvalution	eu_extremely_poor	Крайне плохо
+AirEvalution	Noise Low	Тихо
+AirEvalution	Noise Moderate	Умеренно
+AirEvalution	Noise High	Шумно
+AirEvalution	Very high	Очень высокий
+Global	RH	Влажн.
+Global	Temp	Темп.
+TempRHTable	RH	Влажн.
+TempRHTable	Temp	Темп.
+SettingMenu	Over Limit	Уведомление о превышении
+SettingMenu	PM Sensor	Датчик пыли
+GlobalController	PM Sensor	Датчик пыли
+GlobalController	Phone	Телефон
+VolumeAdjustPage	Alert duration	Длительность сигнала о превышении
+VolumeAdjustPage	5 s	5 с
+VolumeAdjustPage	10 s	10 с
+VolumeAdjustPage	30 s	30 с
+VolumeAdjustPage	10 min	10 мин
+QuietRow	Quiet hours	Тихие часы
+QuietRow	Off	Выкл
+QuietPage	Quiet hours	Тихие часы
+ScreenPage	Minimum brightness (auto)	Минимальная яркость (в авторежиме)
+ScreenPage	Main screens	Главные экраны
+ScreenPage	Auto-Brightness	Автояркость
+BatteryPage	Battery	Батарея
+BatteryPage	Percent inside icon	Процент внутри значка
+BatteryPage	Show Battery Precentage	Показать процент заряда батареи
+BatteryPage	Charge limit	Предел заряда
+BatteryPage	experiment	эксперимент
+BatteryPage	Charges to 80 %, then runs on the cable. Starts again at 75 %.	Заряжает до 80 %, дальше работает от кабеля. Снова начинает с 75 %.
+BatteryPage	Factory setting: charges to 100 %, then only tops up.	Заводская настройка: заряжает до 100 %, потом только подзаряжает.
+BatteryPage	The battery lasts longer this way.	Так батарея служит дольше.
+BatteryPage	A battery kept full ages faster.	Всегда полная батарея стареет быстрее.
+BatteryPage	Running on battery	Работает от батареи
+BatteryPage	Charging to 80 %	Заряжается до 80 %
+BatteryPage	Charging	Заряжается
+BatteryPage	Charging paused · on cable	Зарядка на паузе · от кабеля
+BatteryPage	Charged · on cable	Заряжена · от кабеля
+BatteryPage	Not charging · on cable	Не заряжается · от кабеля
+BatteryPage	Unplugging the cable may cause glitches.	Возможны сбои при отсоединении кабеля.
+PMSensor	PM Sensor	Датчик пыли
+PMSensor	Switch off on schedule	Отключать по времени
+PMSensor	How often to measure	Как часто измерять
+PMSensor	Default	По умолчанию
+PMSensor	5 min each half hour	5 мин в полчаса
+PMSensor	5 min each hour	5 мин в час
+PMSensor	Measures all the time	Измеряет постоянно
+PMSensor	Between measurements the last numbers stay.\nThe night switch-off still applies	Между замерами видны последние цифры.\nНочное отключение действует и здесь
+AirDatasCard	Carbon dioxide CO2	Углекислый газ CO2
+AirDatasCard	Dust PM2.5	Пыль PM2.5
+AirDatasCard	Dust PM10	Пыль PM10
+AirDatasCard	Temperature	Температура
+AirDatasCard	Humidity	Влажность
+AirDatasCard	Organic vapours eTVOC	Летучие вещества eTVOC
+AirDatasCard	Noise	Шум
+AirDataSmallCard	Humid.	Влажн.
+AirDataSmallCard	Temp.	Темп.
+AirDataSmallCard	index	индекс
+MainScreensPage	Main screens	Главные экраны
+MainScreensPage	First screen	Первый экран
+MainScreensPage	Second screen	Второй экран
+MainScreensPage	Changing screens	Смена экранов
+MainScreensPage	On	Вкл.
+MainScreensPage	Off	Выкл.
+MainScreensPage	Default	По умолчанию
+MainScreensPage	Large names	Крупные названия
+MainScreensPage	Three big rows	Три крупные строки
+MainScreensPage	One big and two small	Крупный и два малых
+MainScreensPage	Six tiles	Шесть плиток
+MainScreensPage	Cards	Карточки
+MainScreensPage	Hourly forecast	Прогноз по часам
+MainScreensPage	Daily forecast	Прогноз по дням
+SecondScreenPage	At the bottom	Что внизу
+SecondScreenPage	Cards	Карточки
+SecondScreenPage	Hourly forecast	Прогноз по часам
+SecondScreenPage	Daily forecast	Прогноз по дням
+SecondScreenPage	Preview	Предварительный просмотр
+SecondScreenPage	On the cards	Что на карточках
+SecondScreenPage	Up to three under the weather, four to six instead of it	До трёх — под погодой, 4–6 — вместо неё
+SecondScreenPage	UV outdoors	УФ на улице
+SecondScreenPage	AQI outdoors	AQI на улице
+SecondScreenPage	Temperature at home	Температура дома
+SecondScreenPage	Humidity outdoors	Влажность на улице
+SecondScreenPage	PM2.5 outdoors	PM2.5 на улице
+SecondScreenPage	Humidity at home	Влажность дома
+SecondScreenPage	Noise	Шум
+MainPage	Firmware update available	Новая прошивка
+SwapPage	Changing screens	Смена экранов
+SwapPage	Change screens	Менять экраны
+SwapPage	Change to	На что менять
+SwapPage	Second screen	Второй экран
+SwapPage	Standard saver	Обычная заставка
+SwapPage	Night saver	Ночная заставка
+SwapPage	Preview	Предварительный просмотр
+SwapPage	First screen time	Время первого экрана
+SwapPage	Second screen time	Время второго экрана
+SwapPage	Screen saver time	Время заставки
+SwapPage	Pause after a touch	Пауза после касания
+SwapPage	Only the main screen changes. Settings, alarms and the over-limit window are not interrupted	Меняется только главный экран. Настройки, будильник и окно о превышении не прерываются
+SwapPage	5 seconds	5 секунд
+SwapPage	10 seconds	10 секунд
+SwapPage	15 seconds	15 секунд
+SwapPage	20 seconds	20 секунд
+SwapPage	25 seconds	25 секунд
+SwapPage	30 seconds	30 секунд
+SwapPage	45 seconds	45 секунд
+SwapPage	1 minute	1 минута
+SwapPage	2 minutes	2 минуты
+SwapPage	5 minutes	5 минут
+Clock	Clock	Часы
+FirstScreenPage	Clock	Часы
+FirstScreenPage	Choose up to seven. Tap one on the screen itself to make it big	Выберите не больше семи. Крупное меняется касанием на самом экране
+FirstScreenPage	Preview	Предварительный просмотр
+FirstScreenPage	Tap a place to choose a reading	Нажмите на место, чтобы выбрать показание
+FirstScreenPage	What to show in place %1	Что на месте %1
+FirstScreenPage	in place %1	на месте %1
+FirstScreenPage	Temperature	Температура
+FirstScreenPage	Humidity	Влажность
+FirstScreenPage	Noise	Шум
+SecondLower	UV	УФ
+SecondLower	UV outdoors	УФ на улице
+SecondLower	AQI outdoors	AQI на улице
+SecondLower	Home %1	Дома, %1
+SecondLower	Humid. out	Влажн. ул.
+SecondLower	Humidity outdoors	Влажн. на улице
+SecondLower	PM2.5 out	PM2.5 ул.
+SecondLower	PM2.5 outdoors	PM2.5 на улице
+SecondLower	No-Driving	Нельзя ехать
+SecondLower	None	Нет
+SecondLower	Now	Сейчас
+SecondLower	Today	Сегодня
+SecondLower	No forecast yet	Прогноза пока нет
+ScreenSaverPage	Night clock: dashboard	Ночная панель
+ScreenSaverPage	Night clock: dial	Ночной циферблат
+ScreenSaverPage	Standard saver	Обычная заставка
+NightSaverPage	Night saver	Ночная заставка
+NightSaverPage	Turn on at night	Включать ночью
+NightSaverPage	Show at night	Показывать
+NightSaverPage	Night clock: dashboard	Ночная панель
+NightSaverPage	Night clock: dial	Ночной циферблат
+NightSaverPage	Flip clock	Перекидные часы
+NightSaverPage	Flip clock with readings	Перекидные + цифры
+NightSaverPage	What to show at night	Что показывать ночью
+NightSaverPage	Analog clock	Стрелочные часы
+NightSaverPage	Screen off wins: from %1 to %2 the screen is dark ("Off at night").	Выключение экрана главнее: с %1 до %2 экран погашен («Выключать ночью»).
+NightSaverPage	On power the screen goes dark %1 min after the last touch.	От сети экран гаснет через %1 мин без касаний.
+NightSaverPage	On battery the screen goes dark %1 min after the last touch.	От батареи экран гаснет через %1 мин без касаний.
+SaversPage	Screen saver	Экранная заставка
+SaversPage	Standard saver	Обычная заставка
+SaversPage	Night saver	Ночная заставка
+SaversPage	Never	Никогда
+SaversPage	After %1 min	Через %1 мин
+SaversPage	Off	Выкл.
+NightAnalog	outside	улица
+NightAnalog	PM2.5 out	PM2.5 ул.
+NightDialPage	Night clock: dial	Ночные часы: циферблат
+NightDialPage	Hands	Стрелки
+NightDialPage	Dauphine	Дофин
+NightDialPage	Thin	Тонкие
+NightDialPage	Skeleton	Скелет
+NightDialPage	Capsules	Капсулы
+NightDialPage	What to show	Что показывать
+NightDialPage	Empty	Пусто
+NightDialPage	Date	Дата
+NightDialPage	Temperature	Температура
+NightDialPage	Humidity	Влажность
+NightDialPage	Noise	Шум
+NightDialPage	Outdoor temperature	Температура на улице
+NightDialPage	AQI outdoors	AQI на улице
+NightDialPage	Humidity outdoors	Влажность на улице
+NightDialPage	PM2.5 outdoors	PM2.5 на улице
+LightAdjustPage	Minimum brightness (auto)	Минимальная яркость (в авторежиме)
+UpdateWarning	Add-ons are installed	Стоят доработки
+UpdateWarning	After the firmware update they will stop working.\n\nThey can be brought back once the new version is supported.	После обновления прошивки они перестанут работать.\n\nВернуть их можно, когда появится поддержка новой версии.
+UpdateWarning	Do not update	Не обновлять
+UpdateWarning	Update anyway	Всё равно обновить
+QTimerSchedule	From	С
+ScreenAutoOffPage	Screen Auto-Off	Автоотключение экрана
+ScreenAutoOffPage	Power Adaptor	От сети
+ScreenAutoOffPage	Battery	От батареи
+ScreenAutoOffPage	During the Night	Выключать ночью
+DeveloperPage	Use Http	Использовать HTTP
+DeveloperPage	Server type	Тип сервера
+DeveloperPage	Production server	Основной сервер
+DeveloperPage	Test server	Тестовый сервер
+DeveloperPage	Server settings	Настройки сервера
+DeveloperPage	Mi Home info	Данные Mi Home
+DeveloperPage	Adbd Debugging	Отладка по ADB
+DeveloperPage	Charging switch	Переключатель зарядки
+DeveloperPage	 connected	 подключён
+DeveloperPage	 not connected	 не подключён
+DeveloperPage	Enter Test Mode & Reboot	Тестовый режим и перезагрузка
+DeveloperPage	Enable Wifi Debug Mode	Отладка по Wi-Fi
+DeveloperPage	Product Type	Тип устройства
+DeveloperPage	Qingping (Defalut)	Qingping (по умолчанию)
+CheckUpdate	New version available: 	Доступна новая версия: 
+ResetSensorsPage	Other sensors do not need to be reset.	Остальные датчики сбрасывать не нужно.
+Market	Dollar	Доллар
+Market	Euro	Евро
+Market	Yuan	Юань
+Market	Key rate	Ставка ЦБ
+Market	MOEX index	МосБиржа
+Market	Sber	Сбер
+Market	Gazprom	Газпром
+Market	Lukoil	Лукойл
+Market	Yandex	Яндекс
+Market	T-Bank	Т-Банк
+Market	Rosneft	Роснефть
+Market	Gold, g	Золото, г
+Market	Bitcoin $	Биткоин $
+Market	Ether $	Эфир $
+ThirdMqttPage	Rates and quotes	Курсы и котировки
+ThirdMqttPage	Your own cloud	Своё облако
+ThirdMqttPage	Get prices from the Bank of Russia, the Moscow Exchange and CoinGecko. Off: no outside requests	Получать цены у Банка России, Мосбиржи и CoinGecko. Выключено: сторонних запросов нет
+MainScreensPage	Rates and quotes	Курсы и котировки
+SecondLower	Rates and quotes are switched off in "Privacy"	Курсы выключены в «Приватности»
+SecondScreenPage	Rates and quotes	Курсы и котировки
+SecondScreenPage	First switch on "Rates and quotes" in "Privacy"	Сначала включите «Курсы и котировки» в «Приватности»
+ThirdMqttPage	Internet radio	Интернет-радио
+ThirdMqttPage	Get broadcasts and the station list from Radio Browser. Off: no outside requests	Получать эфир и список станций (Radio Browser). Выключено: сторонних запросов нет
+RadioIsland	Volume	Громкость
+AddonButton	Check add-ons	Проверить доработки
+AddonUpdatePage	Add-ons	Доработки
+AddonUpdatePage	Not for your firmware	Не подходит к вашей прошивке
+AddonUpdatePage	The file is damaged or not the author's	Файл повреждён или чужой
+RadioPage	Radio	Радио
+RadioPage	Stations	Станции
+RadioPage	Volume	Громкость
+RadioPage	Favourites	Избранное
+RadioPage	All	Все
+RadioPage	Local	Местные
+RadioPage	Filter	Фильтр
+RadioPage	Genre	Жанр
+RadioPage	First	Сначала
+RadioPage	Change	Изменить
+RadioPage	Show	Показать
+RadioPage	Show: %1	Показать: %1
+RadioPage	Nothing found	Ничего не нашлось
+RadioPage	Remove	Убрать
+RadioPage	All stations	Каталог
+RadioPage	Loading the list...	Загружаю список…
+RadioPage	The list did not load. Tap to retry	Список не загрузился. Нажмите, чтобы повторить
+RadioPage	Empty. Mark stations with the star in "All"	Пусто. Отметьте станции звёздочкой в «Каталоге»
+Radio	Local	Местные
+Radio	Pop	Поп
+Radio	Rock	Рок
+Radio	News	Новости
+Radio	Retro	Ретро
+Radio	Dance	Танцы
+Radio	Calm	Спокойная
+Radio	Chanson	Шансон
+Radio	Jazz	Джаз
+Radio	Popular	Популярные
+Radio	By likes	По лайкам
+Radio	By name	По алфавиту
+Radio	All genres	Все жанры
+Radio	Stopped	Не играет
+Radio	On air	В эфире
+Radio	Connecting...	Подключаюсь…
+Radio	The station does not answer	Станция не отвечает
+ThirdMqttPage	Pirvate Cloud	Приватность
+ThirdMqttPage	Private Cloud Setting	Настройка своего облака
+ThirdMqttPage	Private MQTT Setting	Настройка своего облака
+ThirdMqttPage	Refresh Connection	Обновить подключение
+ThirdMqttPage	Disable	Выключено
+ThirdMqttPage	Disconnect	Не подключено
+ThirdMqttPage	Connected	Подключено
+ThirdMqttPage	Report RealTime Data	Отправить показания сейчас
+PairedPage	 not installed?	 не установлено?
+UnpairedPage	 not installed?	 не установлено?
+CalibCO2Page	On	Включена
+AutomationPage	智家	Умный дом
+TVOC	Reset tVOC	Сброс tVOC
+TVOC	Are you sure you want to reset the tVOC sensor?	Сбросить датчик tVOC?
+TVOCWarning	The tVOC sensor is initializing, please connect to power.	Датчик tVOC прогревается, подключите питание.
+TVOCAboutPage	* Reference to China Standard GB/T 18883-2002 and German Guide Values for Indoor Air.	* По китайскому стандарту GB/T 18883-2002 и немецким нормам воздуха в помещениях.
+TVOCInitialization	tVOC Initialization	Прогрев tVOC
+TVOCInitialization	The tVOC sensor automatically starts an initialization process after turned on or reset.	После включения или сброса датчик tVOC сам начинает прогрев.
+TVOCInitialization	Initialization Time	Время прогрева
+TVOCInitialization	First time turned-on	Первое включение
+TVOCInitialization	240 minutes	240 минут
+TVOCInitialization	According to the duration from turned-off to turned-on, the initialization time are different:	Время прогрева зависит от того, сколько прибор был выключен:
+TVOCInitialization	After Turned-Off	Был выключен
+TVOCInitialization	Less than 1 hour	Меньше часа
+TVOCInitialization	30 seconds	30 секунд
+TVOCInitialization	1 ~ 12 hours	1–12 часов
+TVOCInitialization	90 seconds	90 секунд
+TVOCInitialization	12 ~ 48 hours	12–48 часов
+TVOCInitialization	6 minutes	6 минут
+TVOCInitialization	48 ~ 7 days	2–7 дней
+TVOCInitialization	12 minutes	12 минут
+TVOCInitialization	More than 7 days	Больше 7 дней
+TempRHAboutPage	Temperature low. Time to turn on heating devices.	Холодно. Пора включить обогрев.
+TempRHAboutPage	Temperature high. Time to turn on air conditioners.	Жарко. Пора включить кондиционер.
+TempRHAboutPage	Very dry. Time to turn on humidifiers.	Очень сухо. Пора включить увлажнитель.
+TempRHAboutPage	Very wet. Time to turn on dehumidifiers.	Очень влажно. Пора включить осушитель.
+TempRHAboutPage	Temperature slightly high. Wet. Time to turn on air conditioners and humidifiers.	Тепловато и сухо. Пора включить кондиционер и увлажнитель.
+TempRHAboutPage	Temperature slightly high. Time to turn on air conditioners.	Тепловато. Пора включить кондиционер.
+TempRHAboutPage	Wet. Temperature slightly high. Time to turn on dehumidifiers and air conditioners.	Влажно и тепловато. Пора включить осушитель и кондиционер.
+TempRHAboutPage	Dry. Time to turn on humidifiers.	Сухо. Пора включить увлажнитель.
+TempRHAboutPage	Suitable temperature and humidity.	Комфортные температура и влажность.
+TempRHAboutPage	Wet. Time to turn on dehumidifiers.	Влажно. Пора включить осушитель.
+TempRHAboutPage	Temperature slightly low. Slightly dry.	Прохладно и суховато.
+TempRHAboutPage	Temperature slightly low.	Прохладно.
+TempRHAboutPage	Wet. Temperature slightly low.	Влажно и прохладно.
+TempRHAboutPage	Slightly dry.	Суховато.
+TempRHAboutPage	Optimum temperature and humidity. Please keep it up.	Отличные температура и влажность. Так держать.
+TempRHAboutPage	Slightly wet.	Чуть влажно.
+TestMode	Test Mode	Тестовый режим
+TestMode	Touch Test	Проверка экрана
+TestMode	Audio Test	Проверка звука
+TestMode	米家信息	Данные Mi Home
+TestMode	触摸屏幕测试	Проверка сенсора
+TestMode	Play Ringtones	Проиграть мелодии
+TestMode	Record and play	Записать и проиграть
+AirOffsetData	 only supports 	: допустимо 
+QmlUtils	 only supports 	: допустимо 

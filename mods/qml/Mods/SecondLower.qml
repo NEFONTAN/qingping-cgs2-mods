@@ -11,12 +11,14 @@ Item {
     readonly property int lower: mods.secondLower
     readonly property bool forecast: lower === 1 || lower === 2
     readonly property var cards: {
+        if (lower === 3)
+            return mods.marketOn && mods.marketCards ? mods.marketCards.split(",") : []
         if (lower !== 0)
             return []
         var list = mods.secondCards ? mods.secondCards.split(",") : []
         if (mods.secondCards === "aqi,uv" && locationController.weatherData.hasDriving)
             list.push("driving")
-        return list
+        return mods.marketOn ? list : list.filter(function (id) { return !market.has(id) })
     }
     readonly property bool noWeather: cards.length > 3     // then the cards take the weather's place
     property var columns: []
@@ -34,6 +36,10 @@ Item {
     function describe(id) {
         var w = locationController.weatherData
         var narrow = cards.length === 3 || cards.length > 4
+        if (market.has(id)) {
+            var q = market.quotes[id]
+            return [market.name(id), q ? q[0] : "- -", !q || q[1] === 0 ? "#808080" : q[1] > 0 ? "#00e400" : "#ff4848"]
+        }
         switch (id) {
         case "uv":
             return [narrow ? qsTr("UV") : qsTr("UV outdoors"), w.isValid ? w.uv : "- -", w.uvColor]
@@ -61,7 +67,7 @@ Item {
         case "tvoc":
             return sensor(airdataController.airTVOC, "eTVOC")
         case "noise":
-            return sensor(airdataController.airNOISE, airdataController.airNOISE.name)
+            return sensor(airdataController.airNoise, airdataController.airNoise.name)
         }
         return [id, "- -", "green"]
     }
@@ -161,6 +167,16 @@ Item {
         }
     }
 
+    QText {
+        x: 30
+        y: 600
+        width: 660
+        visible: control.lower === 3 && !mods.marketOn
+        horizontalAlignment: Text.AlignHCenter
+        opacity: 0.5
+        text: qsTr("Rates and quotes are switched off in \"Privacy\"")
+    }
+
     Repeater {
         model: control.cards.length
         delegate: Card {
@@ -174,7 +190,8 @@ Item {
             name: shown[0]
             text: shown[1]
             color: shown[2]
-            hideLevelLine: sensorId === "driving" || sensorId === "ohumi"
+            // rates have no line: their figures are long, and the colour of the card says up or down already
+            hideLevelLine: sensorId === "driving" || sensorId === "ohumi" || market.has(sensorId)
             itemHorizontalCenterOffset: hideLevelLine ? 0 : inRow === 3 ? 22 : 12
             clickable: sensorId === "aqi"
             onClicked: if (sensorId === "aqi") openPage("qrc:/Forecast/AQI/AQIPage.qml")

@@ -18,7 +18,7 @@ sha256 ecbbb20928160f55c36ed2d27a9c3da55d68b1e72bd81686fb9b5f0f10fc119f
 +            }
 +            Segmented {
 +                width: parent.width
-+                labels: [qsTr("Default"), qsTr("5 of 30 min"), qsTr("10 of 60 min")]
++                labels: [qsTr("Default"), qsTr("5 min each half hour"), qsTr("5 min each hour")]
 +                values: [0, 1, 2]
 +                value: mods.pmMode
 +                onPicked: mods.pmMode = choice

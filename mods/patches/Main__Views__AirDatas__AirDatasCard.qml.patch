@@ -69,6 +69,7 @@ sha256 4348fc8abc61486bf15a95f5d55764cd5eeac828e79f953b8b420413a48a3378
 +            anchors.verticalCenter: bigGrade.verticalCenter
 +            source: "qrc:/common/enter.png"
 +            opacity: 0.5
++            visible: !control.primary || control.primary.airType !== 0
 +        }
 +        MouseArea {
 +            x: 20
@@ -82,3 +83,5 @@ sha256 4348fc8abc61486bf15a95f5d55764cd5eeac828e79f953b8b420413a48a3378
 +    Item {
 @ 152 1
 +            width: 180
+@ 187 0
++            visible: !control.primary || control.primary.airType !== 0 // the clock has no history

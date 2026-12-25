@@ -77,5 +77,5 @@ while true; do
         ;;
     esac
     note
-    sleep 5
+    sleep 30 # the charge moves by a percent in minutes
 done

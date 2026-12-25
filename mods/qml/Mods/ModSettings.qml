@@ -28,6 +28,19 @@ Settings {
     property string rowPlaces: "co2,temp,humi"
     property string topPlaces: "co2,temp,humi"
     property string sixPlaces: "co2,temp,humi,pm25,pm10,tvoc"
+    property string largeSet: "" // "Large names": the chosen readings; empty is the factory seven
+    property string largeMain: "co2" // which of them is the big one, once largeSet is chosen
+    property bool swapOn: false      // change the first screen for another one and back
+    property int swapTo: 0           // 0 the second screen, 1 the screen saver
+    property int swapFirst: 60       // seconds
+    property int swapSecond: 10
+    property int swapPause: 60       // after a touch
+    property bool marketOn: false    // rates and quotes from the internet
+    property string marketCards: "usd,eur,cny" // the cards of "Rates and quotes" on the second screen
+    property bool radioOn: false     // internet radio: its button on the third screen
+    property int radioVolume: 40     // 0..100
+    property string radioFavorites: "" // JSON [[name, stream], ...]; empty: the stations the radio comes with
+    property string radioLast: ""      // JSON [name, stream] of the station on the screen
 
     // the readings of a first screen with places (mainView 2, 3 or 4), place 1 first
     function places(kind) {

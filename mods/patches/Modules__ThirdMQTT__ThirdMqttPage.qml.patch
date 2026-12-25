@@ -1,0 +1,28 @@
+file Modules/ThirdMQTT/ThirdMqttPage.qml
+sha256 e35bbbb2c789d67ebbfbfe0d99f24c098617fc996c14fc68b45bc1978a81878e
+@ 23 0
++                QSwitchItem {
++                    Layout.fillWidth: true
++                    text: qsTr("Rates and quotes")
++                    checked: mods.marketOn
++                    onCheckedChanged: if (checked !== mods.marketOn) mods.marketOn = checked
++                }
++                QNoticeItem {
++                    Layout.fillWidth: true
++                    implicitHeight: 80
++                    text: qsTr("Get prices from the Bank of Russia, the Moscow Exchange and CoinGecko. Off: no outside requests")
++                }
++                QSwitchItem {
++                    Layout.fillWidth: true
++                    text: qsTr("Internet radio")
++                    checked: mods.radioOn
++                    onCheckedChanged: if (checked !== mods.radioOn) mods.radioOn = checked
++                }
++                QNoticeItem {
++                    Layout.fillWidth: true
++                    implicitHeight: 80
++                    text: qsTr("Get broadcasts and the station list from Radio Browser. Off: no outside requests")
++                }
++                QCategoryItem {
++                    text: qsTr("Your own cloud")
++                }

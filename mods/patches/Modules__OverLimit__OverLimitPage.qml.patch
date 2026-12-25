@@ -1,0 +1,14 @@
+file Modules/OverLimit/OverLimitPage.qml
+sha256 db1957fae8e41edd48e3851be76068986501082da7e12ca7d97e7456451e76c1
+@ 8 0
++import "qrc:/Mods"
+@ 15 0
++        onQuietClicked: control.mainStackView.push(quietPage)
+@ 30 0
++    }
++
++    Component {
++        id: quietPage
++        QuietPage {
++            onExited: control.mainStackView.pop(null)
++        }

@@ -59,12 +59,12 @@ add('VolumeAdjustPage', {
     '10 s': '10 с',
     '30 s': '30 с',
     '10 min': '10 мин',
-    'Quiet hours': 'Тихие часы',
-    'Off': 'Выкл',
 })
+add('QuietRow', {'Quiet hours': 'Тихие часы', 'Off': 'Выкл'})
+add('QuietPage', {'Quiet hours': 'Тихие часы'})
 add('ScreenPage', {
     'Minimum brightness (auto)': 'Минимальная яркость (в авторежиме)',
-    'Main screens': 'Главные экраны',
+    'Main screens': 'Главные экраны', 'Auto-Brightness': 'Автояркость',
 })
 add('BatteryPage', {
     'Battery': 'Батарея',
@@ -86,8 +86,8 @@ add('PMSensor', {
     'Switch off on schedule': 'Отключать по времени',
     'How often to measure': 'Как часто измерять',
     'Default': 'По умолчанию',
-    '5 of 30 min': '5 мин из 30',
-    '10 of 60 min': '10 мин из 60',
+    '5 min each half hour': '5 мин в полчаса',
+    '5 min each hour': '5 мин в час',
     'Measures all the time': 'Измеряет постоянно',
     'Between measurements the last numbers stay.\nThe night switch-off still applies': 'Между замерами видны последние цифры.\nНочное отключение действует и здесь',
 })
@@ -107,17 +107,38 @@ add('AirDataSmallCard', {
 })
 
 add('MainScreensPage', {
-    'Main screens': 'Главные экраны', 'First screen': 'Первый экран', 'Default': 'По умолчанию',
-    'Large names': 'Крупные названия', 'Second screen: at the bottom': 'Второй экран: что внизу', 'Cards': 'Карточки',
-    'Hourly forecast': 'Прогноз по часам', 'Daily forecast': 'Прогноз по дням', 'Preview': 'Предварительный просмотр',
-    'On the cards': 'Что на карточках',
-    'Three big rows': 'Три крупные строки', 'One big and two small': 'Крупный и два малых', 'Six tiles': 'Шесть плиток',
+    'Main screens': 'Главные экраны', 'First screen': 'Первый экран', 'Second screen': 'Второй экран',
+    'Changing screens': 'Смена экранов', 'On': 'Вкл.', 'Off': 'Выкл.', 'Default': 'По умолчанию',
+    'Large names': 'Крупные названия', 'Three big rows': 'Три крупные строки',
+    'One big and two small': 'Крупный и два малых', 'Six tiles': 'Шесть плиток', 'Cards': 'Карточки',
+    'Hourly forecast': 'Прогноз по часам', 'Daily forecast': 'Прогноз по дням',
+})
+add('SecondScreenPage', {
+    'At the bottom': 'Что внизу', 'Cards': 'Карточки', 'Hourly forecast': 'Прогноз по часам',
+    'Daily forecast': 'Прогноз по дням', 'Preview': 'Предварительный просмотр', 'On the cards': 'Что на карточках',
     'Up to three under the weather, four to six instead of it': 'До трёх — под погодой, 4–6 — вместо неё',
     'UV outdoors': 'УФ на улице', 'AQI outdoors': 'AQI на улице', 'Temperature at home': 'Температура дома',
     'Humidity outdoors': 'Влажность на улице', 'PM2.5 outdoors': 'PM2.5 на улице',
     'Humidity at home': 'Влажность дома', 'Noise': 'Шум',
 })
+add('MainPage', {'Firmware update available': 'Новая прошивка'})  # the factory text does not fit its banner
+add('SwapPage', {
+    'Changing screens': 'Смена экранов', 'Change screens': 'Менять экраны', 'Change to': 'На что менять',
+    'Second screen': 'Второй экран', 'Standard saver': 'Обычная заставка', 'Night saver': 'Ночная заставка',
+    'Preview': 'Предварительный просмотр', 'First screen time': 'Время первого экрана',
+    'Second screen time': 'Время второго экрана', 'Screen saver time': 'Время заставки',
+    'Pause after a touch': 'Пауза после касания',
+    'Only the main screen changes. Settings, alarms and the over-limit window are not interrupted':
+        'Меняется только главный экран. Настройки, будильник и окно о превышении не прерываются',
+    '5 seconds': '5 секунд', '10 seconds': '10 секунд', '15 seconds': '15 секунд', '20 seconds': '20 секунд',
+    '25 seconds': '25 секунд', '30 seconds': '30 секунд', '45 seconds': '45 секунд', '1 minute': '1 минута',
+    '2 minutes': '2 минуты', '5 minutes': '5 минут',
+})
+add('Clock', {'Clock': 'Часы'})
 add('FirstScreenPage', {
+    'Clock': 'Часы',
+    'Choose up to seven. Tap one on the screen itself to make it big':
+        'Выберите не больше семи. Крупное меняется касанием на самом экране',
     'Preview': 'Предварительный просмотр', 'Tap a place to choose a reading': 'Нажмите на место, чтобы выбрать показание',
     'What to show in place %1': 'Что на месте %1', 'in place %1': 'на месте %1',
     'Temperature': 'Температура', 'Humidity': 'Влажность', 'Noise': 'Шум',
@@ -128,19 +149,23 @@ add('SecondLower', {
     'PM2.5 outdoors': 'PM2.5 на улице', 'No-Driving': 'Нельзя ехать', 'None': 'Нет', 'Now': 'Сейчас', 'Today': 'Сегодня', 'No forecast yet': 'Прогноза пока нет',
 })
 add('ScreenSaverPage', {
-    'Night clock: dashboard': 'Ночные часы: панель', 'Night clock: dial': 'Ночные часы: циферблат',
-    'Night saver': 'Ночная заставка', 'Off': 'Выкл.',
+    'Night clock: dashboard': 'Ночная панель', 'Night clock: dial': 'Ночной циферблат',
+    'Standard saver': 'Обычная заставка',
 })
 add('NightSaverPage', {
-    'Night saver': 'Ночная заставка', 'Another saver by the clock': 'Другая заставка по часам', 'Saver': 'Заставка',
-    'Night clock: dashboard': 'Ночные часы: панель', 'Night clock: dial': 'Ночные часы: циферблат',
-    'Flip clock': 'Перекидные часы', 'Flip clock with readings': 'Перекидные с показаниями',
+    'Night saver': 'Ночная заставка', 'Turn on at night': 'Включать ночью', 'Show at night': 'Показывать',
+    'Night clock: dashboard': 'Ночная панель', 'Night clock: dial': 'Ночной циферблат',
+    'Flip clock': 'Перекидные часы', 'Flip clock with readings': 'Перекидные + цифры',
+    'What to show at night': 'Что показывать ночью',
     'Analog clock': 'Стрелочные часы',
-    'Start: \"Never\" - no saver will start.': '«Запуск: Никогда»: заставка не включится.',
     'Screen off wins: from %1 to %2 the screen is dark (\"Off at night\").':
         'Выключение экрана главнее: с %1 до %2 экран погашен («Выключать ночью»).',
     'On power the screen goes dark %1 min after the last touch.': 'От сети экран гаснет через %1 мин без касаний.',
     'On battery the screen goes dark %1 min after the last touch.': 'От батареи экран гаснет через %1 мин без касаний.',
+})
+add('SaversPage', {
+    'Screen saver': 'Экранная заставка', 'Standard saver': 'Обычная заставка', 'Night saver': 'Ночная заставка',
+    'Never': 'Никогда', 'After %1 min': 'Через %1 мин', 'Off': 'Выкл.',
 })
 add('NightAnalog', {'outside': 'улица', 'PM2.5 out': 'PM2.5 ул.'})
 add('NightDialPage', {
@@ -180,7 +205,58 @@ add('DeveloperPage', {
 
 add('CheckUpdate', {'New version available: ': 'Доступна новая версия: '})
 add('ResetSensorsPage', {'Other sensors do not need to be reset.': 'Остальные датчики сбрасывать не нужно.'})
-add('ThirdMqttPage', {'Private Cloud Setting': 'Настройка своего облака'})
+add('Market', {
+    'Dollar': 'Доллар', 'Euro': 'Евро', 'Yuan': 'Юань', 'Key rate': 'Ставка ЦБ', 'MOEX index': 'МосБиржа',
+    'Sber': 'Сбер', 'Gazprom': 'Газпром', 'Lukoil': 'Лукойл', 'Yandex': 'Яндекс', 'T-Bank': 'Т-Банк',
+    'Rosneft': 'Роснефть', 'Gold, g': 'Золото, г', 'Bitcoin $': 'Биткоин $', 'Ether $': 'Эфир $',
+})
+add('ThirdMqttPage', {
+    'Rates and quotes': 'Курсы и котировки', 'Your own cloud': 'Своё облако',
+    'Get prices from the Bank of Russia, the Moscow Exchange and CoinGecko. Off: no outside requests':
+        'Получать цены у Банка России, Мосбиржи и CoinGecko. Выключено: сторонних запросов нет',
+})
+add('MainScreensPage', {'Rates and quotes': 'Курсы и котировки'})
+add('SecondLower', {'Rates and quotes are switched off in \"Privacy\"': 'Курсы выключены в «Приватности»'})
+add('SecondScreenPage', {
+    'Rates and quotes': 'Курсы и котировки',
+    'First switch on \"Rates and quotes\" in \"Privacy\"': 'Сначала включите «Курсы и котировки» в «Приватности»',
+})
+add('ThirdMqttPage', {
+    'Internet radio': 'Интернет-радио',
+    'Get broadcasts and the station list from Radio Browser. Off: no outside requests':
+        'Получать эфир и список станций (Radio Browser). Выключено: сторонних запросов нет',
+})
+add('RadioIsland', {'Volume': 'Громкость'})
+add('AddonButton', {'Check add-ons': 'Проверить доработки'})
+add('AddonUpdatePage', {
+    'Add-ons': 'Доработки', 'Not for your firmware': 'Не подходит к вашей прошивке',
+    "The file is damaged or not the author's": 'Файл повреждён или чужой',
+})
+add('RadioPage', {
+    'Radio': 'Радио', 'Stations': 'Станции', 'Volume': 'Громкость',
+    'Favourites': 'Избранное', 'All': 'Все', 'Local': 'Местные', 'Filter': 'Фильтр', 'Genre': 'Жанр', 'First': 'Сначала',
+    'Change': 'Изменить', 'Show': 'Показать', 'Show: %1': 'Показать: %1', 'Nothing found': 'Ничего не нашлось',
+    'Remove': 'Убрать', 'All stations': 'Каталог', 'Loading the list...': 'Загружаю список…',
+    'The list did not load. Tap to retry': 'Список не загрузился. Нажмите, чтобы повторить',
+    'Empty. Mark stations with the star in "All"': 'Пусто. Отметьте станции звёздочкой в «Каталоге»',
+})
+add('Radio', {
+    'Local': 'Местные', 'Pop': 'Поп', 'Rock': 'Рок', 'News': 'Новости', 'Retro': 'Ретро', 'Dance': 'Танцы',
+    'Calm': 'Спокойная', 'Chanson': 'Шансон', 'Jazz': 'Джаз', 'Popular': 'Популярные', 'By likes': 'По лайкам',
+    'By name': 'По алфавиту', 'All genres': 'Все жанры',
+    'Stopped': 'Не играет', 'On air': 'В эфире', 'Connecting...': 'Подключаюсь…',
+    'The station does not answer': 'Станция не отвечает',
+})
+# the factory's own mistranslations on the "Privacy" page and beside it
+add('ThirdMqttPage', {
+    'Pirvate Cloud': 'Приватность', 'Private Cloud Setting': 'Настройка своего облака',
+    'Private MQTT Setting': 'Настройка своего облака', 'Refresh Connection': 'Обновить подключение',
+    'Disable': 'Выключено', 'Disconnect': 'Не подключено', 'Connected': 'Подключено',
+    'Report RealTime Data': 'Отправить показания сейчас',
+})
+add('PairedPage', {' not installed?': ' не установлено?'})
+add('UnpairedPage', {' not installed?': ' не установлено?'})
+add('CalibCO2Page', {'On': 'Включена'})
 add('AutomationPage', {'智家': 'Умный дом'})
 add('TVOC', {
     'Reset tVOC': 'Сброс tVOC',

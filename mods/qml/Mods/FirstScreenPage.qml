@@ -8,8 +8,17 @@ import "qrc:/Modules/Screen"
 QPage {
     id: control
     property var names: [] // the views' names, in the order of mods.mainView
-    readonly property var readings: [["co2", "CO2"], ["temp", qsTr("Temperature")], ["humi", qsTr("Humidity")],
+    readonly property var readings: [["time", qsTr("Clock")], ["co2", "CO2"], ["temp", qsTr("Temperature")], ["humi", qsTr("Humidity")],
                                      ["pm25", "PM2.5"], ["pm10", "PM10"], ["tvoc", "eTVOC"], ["noise", qsTr("Noise")]]
+
+    // the readings "Large names" shows now: the chosen ones, or the factory seven in the factory's order
+    function largeList() {
+        if (mods.largeSet)
+            return mods.largeSet.split(",")
+        return global.getDataPageSensors().map(function (name) { return control.sensorIds[name] })
+    }
+    readonly property var sensorIds: ({"airCO2": "co2", "airTEMP": "temp", "airHUMI": "humi", "airPM25": "pm25",
+                                       "airPM10": "pm10", "airTVOC": "tvoc", "airNoise": "noise"})
 
     // a reading already shown elsewhere changes places with the one it replaces
     function put(kind, place, id) {
@@ -23,38 +32,115 @@ QPage {
     initialItem: QChildPage {
         title: control.title
         onExited: control.exited()
-        ColumnLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 30
-            anchors.rightMargin: 30
-            anchors.bottomMargin: 16
-            spacing: 12
-            ScreenSaverComboBox {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                clip: true
-                plainValues: [0, 1]
-                model: ListModel {
-                    id: views
-                }
-                Component.onCompleted: {
-                    for (var i = 0; i < control.names.length; i++)
-                        views.append({"text": control.names[i], "value": i})
-                }
-                currentValue: mods.mainView
-                onCurrentValueChanged: if (currentValue !== mods.mainView) mods.mainView = currentValue
-                onEdit: function (value) {
-                    mods.mainView = value
-                    if (value > 1) // the right edge of a row reports an edit even without the icon
-                        control.mainStackView.push(placesPage, {"kind": value})
-                }
+        ScreenSaverComboBox {
+            x: 30
+            width: 660
+            anchors.top: parent.top
+            anchors.bottom: show.top
+            anchors.bottomMargin: 12
+            clip: true
+            plainValues: [0]
+            model: ListModel {
+                id: views
             }
-            QButton {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 80
-                radius: 24
-                text: qsTr("Preview")
-                onClicked: control.mainStackView.push(previewPage)
+            function fill() {
+                for (var i = 0; i < control.names.length; i++)
+                    views.append({"text": control.names[i], "value": i})
+            }
+            Component.onCompleted: fill()
+            currentValue: mods.mainView
+            onCurrentValueChanged: if (currentValue !== mods.mainView) mods.mainView = currentValue
+            onEdit: function (value) {
+                mods.mainView = value
+                if (value === 1)
+                    control.mainStackView.push(largePage)
+                else if (value > 1) // the right edge of a row reports an edit even without the icon
+                    control.mainStackView.push(placesPage, {"kind": value})
+            }
+        }
+        QButton {
+            id: show
+            x: 30
+            width: 660
+            height: 80
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 16
+            radius: 24
+            text: qsTr("Preview")
+            onClicked: control.mainStackView.push(previewPage)
+        }
+    }
+
+    Component {
+        id: largePage
+        QChildPage {
+            title: control.names[1]
+            onExited: control.mainStackView.pop()
+            QFlickable {
+                anchors.fill: parent
+                contentWidth: width
+                contentHeight: large.height + 20
+                Column {
+                    id: large
+                    x: 30
+                    width: 660
+                    QNoticeItem {
+                        width: parent.width
+                        implicitHeight: 92
+                        text: qsTr("Choose up to seven. Tap one on the screen itself to make it big")
+                    }
+                    QComboBox {
+                        width: parent.width
+                        height: 800
+                        isSwitchItem: true
+                        multiSelect: true
+                        minCount: 1
+                        maxCount: 7
+                        currentValue: control.largeList()
+                        onCurrentValueChanged: {
+                            if (!currentValue || !currentValue.join
+                                    || currentValue.join(",") === control.largeList().join(","))
+                                return
+                            if (!mods.largeSet) // the big one stays the one the factory screen has now
+                                mods.largeMain = control.sensorIds[global.currentSensorNameOfDataPage] || "co2"
+                            mods.largeSet = currentValue.join(",")
+                        }
+                        model: ListModel {
+                            ListElement {
+                                text: qsTr("Clock")
+                                value: "time"
+                            }
+                            ListElement {
+                                text: "CO2"
+                                value: "co2"
+                            }
+                            ListElement {
+                                text: qsTr("Temperature")
+                                value: "temp"
+                            }
+                            ListElement {
+                                text: qsTr("Humidity")
+                                value: "humi"
+                            }
+                            ListElement {
+                                text: qsTr("Noise")
+                                value: "noise"
+                            }
+                            ListElement {
+                                text: "PM2.5"
+                                value: "pm25"
+                            }
+                            ListElement {
+                                text: "PM10"
+                                value: "pm10"
+                            }
+                            ListElement {
+                                text: "eTVOC"
+                                value: "tvoc"
+                            }
+                        }
+                    }
+                }
             }
         }
     }

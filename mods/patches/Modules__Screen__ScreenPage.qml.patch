@@ -17,11 +17,19 @@ sha256 cf4e1c88efbe7a6b4b6db558cbf0a689c5fae633bbe1e20598d050819c0c7fd0
 +                anchors.horizontalCenter: parent.horizontalCenter
 +                enabled: autoBrightnessSwitch.checked
 +            }
+@ 65 1
++                onClicked: control.mainStackView.push(saversPage)
 @ 71 0
 +            QOptionItem {
 +                name: qsTr("Main screens")
 +                onClicked: control.mainStackView.push(mainScreensPage)
 +            }
++        }
++    }
++    Component {
++        id: saversPage
++        SaversPage {
++            onExited: control.mainStackView.pop(null)
 +        }
 +    }
 +    Component {
