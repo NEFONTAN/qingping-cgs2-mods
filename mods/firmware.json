@@ -1,10 +1,15 @@
 {
-"version": "4.5.6_0182",
+"version": "4.5.6_0182 и 4.5.6_0175",
 "size": 5852584,
 "sha256": "14854701bc24cb7148144cd204e3e4dad44fb4b4bb8913ddd17a45bae2b7237e",
 "program": "/qingping/bin/QingSnow2App",
 "watchdog": "/qingping/bin/watchdog.sh",
+"watchdogs": [
+"cb43ac5824c74881aa3db7daedeb3a9860f21fba28a9b1eaada2033ca810c587",
+"f9ff37300ae51ebee233e461a2bb01358927fe5bcce5ff9f7f1e77734c6fbaab"
+],
 "launch": "\t\t/qingping/bin/QingSnow2App -platform eglfs  &\n",
+"our_launch": "\t\tif [ -f /data/mods/run.sh ]; then sh /data/mods/run.sh -platform eglfs & else /qingping/bin/QingSnow2App -platform eglfs & fi\n",
 "files": {
 "Forecast/AQI/AQIAboutPage.qml": "4896818dbc2228ad",
 "Forecast/AQI/AQIChartDaily.qml": "5526c1a60ded53d9",

@@ -43,7 +43,8 @@ def main():
     program = report.Program(app)
     files = program.resources()
     manifest = {"version": install.FIRMWARE, "size": len(app), "sha256": install.APP_SHA256,
-                "program": install.APP, "watchdog": install.WATCHDOG, "launch": install.FACTORY_LINE,
+                "program": install.APP, "watchdog": install.WATCHDOG, "watchdogs": list(install.WATCHDOG_SHA256),
+                "launch": install.FACTORY_LINE, "our_launch": install.OUR_LINE,
                 "files": {path: report.digest(files[path]) for path in sorted(files)}, "points": points(program)}
     with open(report.MANIFEST, "w", encoding="utf-8", newline="\n") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=0)

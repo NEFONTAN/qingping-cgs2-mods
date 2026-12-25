@@ -234,11 +234,19 @@ def launch_scripts(usual, program):
     return found
 
 
+def known_launch(script, known):
+    """Is the watchdog one install.py accepts, with or without our line in it?"""
+    if script is None:
+        return False
+    factory = script.replace(known["our_launch"].encode(), known["launch"].encode())
+    return hashlib.sha256(factory).hexdigest() in known["watchdogs"]
+
+
 def launch_note(script, known):
     if b"/data/mods/run.sh" in script:
         return "доработки стоят"
     if known["launch"].encode() in script:
-        return "строка запуска как в %s" % known["version"]
+        return "строка запуска обычная"
     return "строка запуска другая"
 
 
@@ -275,8 +283,10 @@ def run():
     lines.append("")
     if app is None:
         lines.append("ИТОГ: программа прибора не найдена, сравнивать нечего.")
-    elif supported:
+    elif supported and known_launch(scripts.get(known["watchdog"]), known):
         lines.append("ИТОГ: это та прошивка, для которой сделаны доработки, их ставит install.bat.")
+    elif supported:
+        lines.append("ИТОГ: программа та же, но файл запуска другой: установщик пока такой не принимает.")
     elif same:
         lines.append("ИТОГ: всё, что меняют доработки, совпадает, но установщик пока работает только с %s."
                      % known["version"])
