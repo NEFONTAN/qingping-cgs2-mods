@@ -10,6 +10,8 @@ RU = {}
 def add(context, pairs):
     for source, text in pairs.items():
         RU[(context, source)] = text
+
+
 add('AirEvalution', {
     'Temp Low': 'Низкая',
     'Temp Slightly low': 'Чуть ниже нормы',
@@ -23,7 +25,6 @@ add('AirEvalution', {
     'Slightly unhealthy': 'Вредно для чувствительных',
     'Unhealthy': 'Вредно',
     'Very unhealthy': 'Очень вредно',
-    'eu_good': 'Хорошо',
     'eu_fair': 'Неплохо',
     'eu_moderate': 'Средне',
     'eu_poor': 'Плохо',
@@ -51,7 +52,6 @@ add('GlobalController', {
     'PM Sensor': 'Датчик пыли',
     'Phone': 'Телефон',
 })
-add('PMSensor', {'PM Sensor': 'Датчик пыли'})
 
 add('VolumeAdjustPage', {
     'Alert duration': 'Длительность сигнала о превышении',
@@ -82,9 +82,8 @@ add('BatteryPage', {
     'Unplugging the cable may cause glitches.': 'Возможны сбои при отсоединении кабеля.',
 })
 add('PMSensor', {
+    'PM Sensor': 'Датчик пыли',
     'Switch off on schedule': 'Отключать по времени',
-    'From': 'С',
-    'To': 'по',
     'How often to measure': 'Как часто измерять',
     'Default': 'По умолчанию',
     '5 of 30 min': '5 мин из 30',
@@ -112,13 +111,19 @@ add('MainScreensPage', {
     'Large names': 'Крупные названия', 'Second screen: at the bottom': 'Второй экран: что внизу', 'Cards': 'Карточки',
     'Hourly forecast': 'Прогноз по часам', 'Daily forecast': 'Прогноз по дням', 'Preview': 'Предварительный просмотр',
     'On the cards': 'Что на карточках',
+    'Three big rows': 'Три крупные строки', 'One big and two small': 'Крупный и два малых', 'Six tiles': 'Шесть плиток',
     'Up to three under the weather, four to six instead of it': 'До трёх — под погодой, 4–6 — вместо неё',
     'UV outdoors': 'УФ на улице', 'AQI outdoors': 'AQI на улице', 'Temperature at home': 'Температура дома',
     'Humidity outdoors': 'Влажность на улице', 'PM2.5 outdoors': 'PM2.5 на улице',
     'Humidity at home': 'Влажность дома', 'Noise': 'Шум',
 })
+add('FirstScreenPage', {
+    'Preview': 'Предварительный просмотр', 'Tap a place to choose a reading': 'Нажмите на место, чтобы выбрать показание',
+    'What to show in place %1': 'Что на месте %1', 'in place %1': 'на месте %1',
+    'Temperature': 'Температура', 'Humidity': 'Влажность', 'Noise': 'Шум',
+})
 add('SecondLower', {
-    'UV': 'УФ', 'UV outdoors': 'УФ на улице', 'AQI': 'AQI', 'AQI outdoors': 'AQI на улице', 'Home %1': 'Дома, %1',
+    'UV': 'УФ', 'UV outdoors': 'УФ на улице', 'AQI outdoors': 'AQI на улице', 'Home %1': 'Дома, %1',
     'Humid. out': 'Влажн. ул.', 'Humidity outdoors': 'Влажн. на улице', 'PM2.5 out': 'PM2.5 ул.',
     'PM2.5 outdoors': 'PM2.5 на улице', 'No-Driving': 'Нельзя ехать', 'None': 'Нет', 'Now': 'Сейчас', 'Today': 'Сегодня', 'No forecast yet': 'Прогноза пока нет',
 })
@@ -145,6 +150,14 @@ add('NightDialPage', {
     'AQI outdoors': 'AQI на улице', 'Humidity outdoors': 'Влажность на улице', 'PM2.5 outdoors': 'PM2.5 на улице',
 })
 add('LightAdjustPage', {'Minimum brightness (auto)': 'Минимальная яркость (в авторежиме)'})
+add('UpdateWarning', {
+    'Add-ons are installed': 'Стоят доработки',
+    'After the firmware update they will stop working.\n\nThey can be brought back once the new version is supported.':
+        'После обновления прошивки они перестанут работать.\n\nВернуть их можно, когда появится поддержка новой версии.',
+    'Do not update': 'Не обновлять',
+    'Update anyway': 'Всё равно обновить',
+})
+add('QTimerSchedule', {'From': 'С'})  # the factory text is a Latin C
 
 add("ScreenAutoOffPage", {"Screen Auto-Off": "Автоотключение экрана", "Power Adaptor": "От сети",
                           "Battery": "От батареи", "During the Night": "Выключать ночью"})
@@ -154,7 +167,6 @@ add('DeveloperPage', {
     'Production server': 'Основной сервер',
     'Test server': 'Тестовый сервер',
     'Server settings': 'Настройки сервера',
-    'MQTT': 'MQTT',
     'Mi Home info': 'Данные Mi Home',
     'Adbd Debugging': 'Отладка по ADB',
     'Charging switch': 'Переключатель зарядки',
@@ -167,10 +179,7 @@ add('DeveloperPage', {
 })
 
 add('CheckUpdate', {'New version available: ': 'Доступна новая версия: '})
-add('ResetSensorsPage', {
-    'CO2': 'CO2',
-    'Other sensors do not need to be reset.': 'Остальные датчики сбрасывать не нужно.',
-})
+add('ResetSensorsPage', {'Other sensors do not need to be reset.': 'Остальные датчики сбрасывать не нужно.'})
 add('ThirdMqttPage', {'Private Cloud Setting': 'Настройка своего облака'})
 add('AutomationPage', {'智家': 'Умный дом'})
 add('TVOC', {
@@ -219,7 +228,6 @@ add('TestMode', {
     'Test Mode': 'Тестовый режим',
     'Touch Test': 'Проверка экрана',
     'Audio Test': 'Проверка звука',
-    'Wi-Fi': 'Wi-Fi',
     '米家信息': 'Данные Mi Home',
     '触摸屏幕测试': 'Проверка сенсора',
     'Play Ringtones': 'Проиграть мелодии',

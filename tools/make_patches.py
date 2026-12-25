@@ -32,6 +32,8 @@ def write(target, original, new_lines):
 
 
 def main():
+    if len(sys.argv) != 3:
+        raise SystemExit(__doc__)
     with open(sys.argv[1], "rb") as f:
         factory = screens.extract(f.read())
     work = sys.argv[2]

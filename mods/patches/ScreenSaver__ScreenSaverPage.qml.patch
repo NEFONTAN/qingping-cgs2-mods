@@ -1,5 +1,7 @@
 file ScreenSaver/ScreenSaverPage.qml
 sha256 0adc0fefc96b354d93ecdb6af9f0cdecf9d49468284e41aeb4a3c636ff2341d5
+@ 6 0
++import "qrc:/Mods/common.js" as Common
 @ 12 2
 +    property int shown: -1
 +    Component.onCompleted: choose()
@@ -11,8 +13,8 @@ sha256 0adc0fefc96b354d93ecdb6af9f0cdecf9d49468284e41aeb4a3c636ff2341d5
 +        onTriggered: choose()
 +    }
 +    function nightNow() {
-+        var d = new Date(), m = d.getHours() * 60 + d.getMinutes(), from = mods.nightFrom, to = mods.nightTo
-+        return from < to ? m >= from && m < to : from > to && (m >= from || m < to)
++        var d = new Date()
++        return Common.inside(d.getHours() * 60 + d.getMinutes(), mods.nightFrom, mods.nightTo)
 +    }
 +    function choose() {
 +        var which = mods.ownSaver ? 100 + mods.ownSaver : screenManager.screenSaver

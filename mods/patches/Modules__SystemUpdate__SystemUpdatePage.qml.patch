@@ -1,0 +1,29 @@
+file Modules/SystemUpdate/SystemUpdatePage.qml
+sha256 9d6c721d0b92723b239e5e053874473e106f9a7c23f343510560b19675ef9828
+@ 7 0
++import "qrc:/Mods"
+@ 11 0
++    // an update is asked about first; one already downloading or installing goes on as before
++    function askToUpdate() {
++        if (updateController.state === UpdateState.DownloadingState
++                || updateController.state === UpdateState.InstallingState)
++            updateController.updateNow()
++        else
++            control.mainStackView.push(updateWarning)
++    }
+@ 18 1
++                    control.askToUpdate();
+@ 38 1
++                        control.askToUpdate();
+@ 43 0
++            }
++        }
++    }
++    Component {
++        id: updateWarning
++        UpdateWarning {
++            title: control.title
++            onExited: control.mainStackView.pop()
++            onUpdateAnyway: {
++                control.mainStackView.pop();
++                updateController.updateNow();

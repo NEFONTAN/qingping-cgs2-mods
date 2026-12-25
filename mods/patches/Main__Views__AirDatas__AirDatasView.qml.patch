@@ -1,0 +1,14 @@
+file Main/Views/AirDatas/AirDatasView.qml
+sha256 78e5146ea5106046bcfd92fdb1d9fe36c51621b107360ab943eadad86fd7a152
+@ 6 0
++import "qrc:/Mods"
+@ 16 0
++        visible: mods.mainView < 2
+@ 222 0
++    Loader {
++        active: mods.mainView >= 2
++        sourceComponent: BigView {
++            kind: mods.mainView
++            onTapped: mainCard.gotoPage(airType, true)
++        }
++    }

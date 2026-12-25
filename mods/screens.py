@@ -14,22 +14,24 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import translations  # noqa: E402
 
-# Qt resource tables inside QingSnow2App 4.5.6_0182: file offsets of (tree, names, data)
-BUNDLES = [(0x228910, 0x22A254, 0x22C65E), (0x3A9BC1, 0x3A9AF1, 0x3A9C87)]
+# Qt resource tables with the screens inside QingSnow2App 4.5.6_0182: file offsets of (tree, names, data), version
+BUNDLES = [(0x228910, 0x22A254, 0x22C65E, 3), (0x3A9BC1, 0x3A9AF1, 0x3A9C87, 3)]
 DIRECTORY, COMPRESSED = 0x02, 0x01
 
 
-def extract(app):
+def extract(app, bundles=BUNDLES):
     """resource path -> bytes, from the program file."""
     files = {}
-    for tree, names, data in BUNDLES:
+    for tree, names, data, version in bundles:
+        step = 22 if version >= 2 else 14
+
         def name(node):
-            at = names + struct.unpack_from(">I", app, tree + node * 22)[0]
+            at = names + struct.unpack_from(">I", app, tree + node * step)[0]
             length = struct.unpack_from(">H", app, at)[0]
             return app[at + 6:at + 6 + 2 * length].decode("utf-16-be")
 
         def walk(node, path):
-            at = tree + node * 22
+            at = tree + node * step
             flags = struct.unpack_from(">H", app, at + 4)[0]
             if flags & DIRECTORY:
                 count, first = struct.unpack_from(">II", app, at + 6)

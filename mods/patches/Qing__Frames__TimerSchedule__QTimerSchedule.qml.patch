@@ -3,11 +3,13 @@ sha256 4eb34c91408bdbd683922407b82eb4caa4f564ac3c3fcfbe67cd444d88ce4269
 @ 12 0
 +    property string switchText: ""
 +    property Component footer
++    property int spacing: 20
+@ 19 1
++            spacing: control.spacing
 @ 22 1
 +                text: control.switchText || control.title
 @ 37 0
 +            }
 +            Loader {
 +                width: parent.width
-+                visible: control.timer.enabled
 +                sourceComponent: control.footer

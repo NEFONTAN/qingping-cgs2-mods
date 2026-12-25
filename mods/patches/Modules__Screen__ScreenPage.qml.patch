@@ -13,32 +13,9 @@ sha256 cf4e1c88efbe7a6b4b6db558cbf0a689c5fae633bbe1e20598d050819c0c7fd0
 +                font.pixelSize: 26
 +                opacity: 0.5
 +            }
-+            QBlankItem {
++            MinBrightnessSlider {
 +                anchors.horizontalCenter: parent.horizontalCenter
-+                showBackground: true
 +                enabled: autoBrightnessSwitch.checked
-+                opacity: enabled ? 1 : 0.4
-+                RowLayout {
-+                    anchors.fill: parent
-+                    anchors.leftMargin: 30
-+                    anchors.rightMargin: 30
-+                    spacing: 0
-+                    Image {
-+                        source: "qrc:/modules/screen/backlight_min.png"
-+                    }
-+                    QSlider {
-+                        Layout.fillWidth: true
-+                        Layout.fillHeight: true
-+                        stepSize: 10
-+                        from: 0
-+                        to: 500
-+                        Component.onCompleted: value = mods.minBrightness
-+                        onMoved: mods.minBrightness = value
-+                    }
-+                    Image {
-+                        source: "qrc:/modules/screen/backlight_max.png"
-+                    }
-+                }
 +            }
 @ 71 0
 +            QOptionItem {

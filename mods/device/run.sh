@@ -5,7 +5,9 @@ APP=/qingping/bin/QingSnow2App
 
 # three starts in a row that did not live two minutes: factory behaviour until reinstalled
 fails=$(cat $M/fails 2>/dev/null)
-fails=${fails:-0}
+case $fails in
+''|*[!0-9]*) fails=0 ;;
+esac
 if [ -e $M/disabled ] || [ "$fails" -ge 3 ]; then
     exec $APP "$@"
 fi

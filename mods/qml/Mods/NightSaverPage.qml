@@ -2,6 +2,7 @@ import QtQuick 2.0
 import Qing.Frames 1.0
 import Qing.Controls 1.0
 import Qing.Snow 1.0
+import "common.js" as Common
 
 QTimerSchedule {
     id: control
@@ -9,13 +10,6 @@ QTimerSchedule {
     switchText: qsTr("Another saver by the clock")
     timer: nightHours
 
-    function clock(minutes) {
-        var h = Math.floor(minutes / 60), m = minutes % 60
-        return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m
-    }
-    function inside(minute, from, to) {
-        return from < to ? minute >= from && minute < to : from > to && (minute >= from || minute < to)
-    }
     function saverName(value) {
         switch (value) {
         case 101: return qsTr("Night clock: dashboard")
@@ -40,9 +34,10 @@ QTimerSchedule {
         var off = datetimeManager.nightTimer
         if (off.enabled) {
             for (var m = 0; m < 1440; m++) {
-                if (inside(m, mods.nightFrom, mods.nightTo) && inside(m, off.startMinutes, off.endMinutes)) {
+                if (Common.inside(m, mods.nightFrom, mods.nightTo)
+                        && Common.inside(m, off.startMinutes, off.endMinutes)) {
                     lines.push(qsTr("Screen off wins: from %1 to %2 the screen is dark (\"Off at night\").")
-                               .arg(clock(off.startMinutes)).arg(clock(off.endMinutes)))
+                               .arg(Common.clock(off.startMinutes)).arg(Common.clock(off.endMinutes)))
                     break
                 }
             }
@@ -62,8 +57,8 @@ QTimerSchedule {
         property bool enabled: false
         property int startMinutes: 0
         property int endMinutes: 0
-        property string startMinutesString: control.clock(startMinutes)
-        property string endMinutesString: control.clock(endMinutes)
+        property string startMinutesString: Common.clock(startMinutes)
+        property string endMinutesString: Common.clock(endMinutes)
         Component.onCompleted: {
             enabled = mods.nightEnabled
             startMinutes = mods.nightFrom
@@ -75,29 +70,34 @@ QTimerSchedule {
         onEndMinutesChanged: if (ready) mods.nightTo = endMinutes
     }
 
-    footer: Column {
-        spacing: 20
-        QOptionItem {
-            name: qsTr("Saver")
-            childText: control.saverName(mods.nightSaver)
-            onClicked: control.mainStackView.push(saverPage)
-        }
-        Rectangle {
-            readonly property string text: control.warning()
-            visible: text !== ""
-            width: 660
-            height: hint.height + 40
-            radius: 24
-            color: "#332b00"
-            QText {
-                id: hint
-                x: 30
-                y: 20
-                width: 600
-                wrapMode: Text.WordWrap
-                font.pixelSize: 26
-                color: "#ffd600"
-                text: parent.text
+    footer: nightHours.enabled ? saverChoice : null
+
+    Component {
+        id: saverChoice
+        Column {
+            spacing: 20
+            QOptionItem {
+                name: qsTr("Saver")
+                childText: control.saverName(mods.nightSaver)
+                onClicked: control.mainStackView.push(saverPage)
+            }
+            Rectangle {
+                readonly property string text: control.warning()
+                visible: text !== ""
+                width: 660
+                height: hint.height + 40
+                radius: 24
+                color: "#332b00"
+                QText {
+                    id: hint
+                    x: 30
+                    y: 20
+                    width: 600
+                    wrapMode: Text.WordWrap
+                    font.pixelSize: 26
+                    color: "#ffd600"
+                    text: parent.text
+                }
             }
         }
     }

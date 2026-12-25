@@ -164,7 +164,6 @@ Item {
     Repeater {
         model: control.cards.length
         delegate: Card {
-            id: card
             readonly property string sensorId: control.cards[index] || ""
             readonly property var shown: control.describe(sensorId)
             readonly property int inRow: control.noWeather ? (control.cards.length === 4 ? 2 : 3) : control.cards.length

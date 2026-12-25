@@ -7,6 +7,9 @@ import "qrc:/Modules/Screen"
 QPage {
     id: control
     title: qsTr("Main screens")
+    readonly property var viewNames: [qsTr("Default"), qsTr("Large names"), qsTr("Three big rows"),
+                                      qsTr("One big and two small"), qsTr("Six tiles")]
+
     initialItem: QChildPage {
         title: control.title
         onExited: control.exited()
@@ -17,7 +20,7 @@ QPage {
             spacing: 20
             QOptionItem {
                 name: qsTr("First screen")
-                childText: mods.mainView === 1 ? qsTr("Large names") : qsTr("Default")
+                childText: control.viewNames[mods.mainView] || ""
                 onClicked: control.mainStackView.push(firstPage)
             }
             QCategoryItem {
@@ -62,26 +65,10 @@ QPage {
 
     Component {
         id: firstPage
-        QChildPage {
+        FirstScreenPage {
             title: qsTr("First screen")
-            onExited: control.mainStackView.pop(null)
-            QComboBox {
-                x: 30
-                width: 660
-                height: 200
-                model: ListModel {
-                    ListElement {
-                        text: qsTr("Default")
-                        value: 0
-                    }
-                    ListElement {
-                        text: qsTr("Large names")
-                        value: 1
-                    }
-                }
-                currentValue: mods.mainView
-                onCurrentValueChanged: if (currentValue !== mods.mainView) mods.mainView = currentValue
-            }
+            names: control.viewNames
+            onExited: control.mainStackView.pop()
         }
     }
 

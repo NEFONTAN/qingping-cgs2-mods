@@ -1,5 +1,7 @@
 file Main/Views/AirDatas/AirDatasCard.qml
 sha256 4348fc8abc61486bf15a95f5d55764cd5eeac828e79f953b8b420413a48a3378
+@ 5 0
++import "qrc:/Mods/common.js" as Common
 @ 15 0
 +    readonly property bool big: mods.mainView === 1
 +
@@ -15,11 +17,6 @@ sha256 4348fc8abc61486bf15a95f5d55764cd5eeac828e79f953b8b420413a48a3378
 +        case Global.AIR_NOISE: return qsTr("Noise")
 +        default: return primary.name
 +        }
-+    }
-+    function readable(c) {
-+        if (Qt.colorEqual(c, "#7e0023")) return "#ff4d6a"
-+        if (Qt.colorEqual(c, "#cc0065")) return "#ff3d93"
-+        return c
 +    }
 @ 33 0
 +        visible: !control.big
@@ -63,7 +60,7 @@ sha256 4348fc8abc61486bf15a95f5d55764cd5eeac828e79f953b8b420413a48a3378
 +            anchors.baselineOffset: 207
 +            font.pixelSize: 36
 +            font.weight: Font.Medium
-+            color: control.primary ? control.readable(control.primary.evalutionColor) : "white"
++            color: control.primary ? Common.readable(control.primary.evalutionColor) : "white"
 +            text: control.primary ? control.primary.evalutionDescription + control.primary.remainingTimeString : ""
 +        }
 +        Image {

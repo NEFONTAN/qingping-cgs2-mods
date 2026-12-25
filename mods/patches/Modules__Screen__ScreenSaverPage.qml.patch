@@ -2,6 +2,7 @@ file Modules/Screen/ScreenSaverPage.qml
 sha256 c0825d5a7bd285c01d7a4523f2da5a4a80481122f703aab81da8d7dc1d1ec743
 @ 6 0
 +import "qrc:/Mods"
++import "qrc:/Mods/common.js" as Common
 @ 17 0
 +            anchors.bottomMargin: 24
 @ 44 0
@@ -58,13 +59,7 @@ sha256 c0825d5a7bd285c01d7a4523f2da5a4a80481122f703aab81da8d7dc1d1ec743
 @ 170 0
 +                    QOptionItem {
 +                        name: qsTr("Night saver")
-+                        childText: {
-+                            if (!mods.nightEnabled)
-+                                return qsTr("Off")
-+                            function clock(m) {
-+                                return (m < 600 ? "0" : "") + Math.floor(m / 60) + ":" + (m % 60 < 10 ? "0" : "") + m % 60
-+                            }
-+                            return clock(mods.nightFrom) + " - " + clock(mods.nightTo)
-+                        }
++                        childText: mods.nightEnabled ? Common.clock(mods.nightFrom) + "–" + Common.clock(mods.nightTo)
++                                                     : qsTr("Off")
 +                        onClicked: control.mainStackView.push(nightSaverPage)
 +                    }
