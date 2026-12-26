@@ -1,5 +1,6 @@
-"""Builds mods/libqpmods.so from lib.rs, mods/qpmeter (the radio's sound meter) from meter.rs and
-mods/qpbuild (the screens builder for the device) from screens.rs, and writes mods/translations.tsv for it.
+"""Builds mods/libqpmods.so from lib.rs, mods/qpmeter (the radio's sound meter) from meter.rs,
+mods/qpclap (the ear for claps and noise) from clap.rs and mods/qpbuild (the screens builder for the device)
+from screens.rs, and writes mods/translations.tsv for it.
 
 Needs rustc with the target: rustup target add aarch64-unknown-linux-musl
 """
@@ -21,6 +22,12 @@ subprocess.run(["rustc", "--edition", "2021", "--crate-name", "qpmeter", "--targ
                 "-C", "linker=rust-lld", "-C", "panic=abort", "-C", "opt-level=3", "-C", "strip=symbols",
                 "--remap-path-prefix", HERE + "=.", os.path.join(HERE, "meter.rs"), "-o", METER], check=True)
 print("built", os.path.getsize(METER), "bytes")
+
+CLAP = os.path.join(HERE, "..", "mods", "qpclap")
+subprocess.run(["rustc", "--edition", "2021", "--crate-name", "qpclap", "--target", "aarch64-unknown-linux-musl",
+                "-C", "linker=rust-lld", "-C", "panic=abort", "-C", "opt-level=3", "-C", "strip=symbols",
+                "--remap-path-prefix", HERE + "=.", os.path.join(HERE, "clap.rs"), "-o", CLAP], check=True)
+print("built", os.path.getsize(CLAP), "bytes")
 
 BUILDER = os.path.join(HERE, "..", "mods", "qpbuild")
 subprocess.run(["rustc", "--edition", "2021", "--crate-name", "qpbuild", "--target", "aarch64-unknown-linux-musl",

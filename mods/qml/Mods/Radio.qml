@@ -1,8 +1,9 @@
 import QtQuick 2.14
+import "common.js" as Common
 
 // Internet radio as the screens see it. The playing is done by radio.sh on the device: it is asked through
 // /tmp/qp_radio.ini, answers in /tmp/qp_radio_status, and its meter writes how loud the sound is to
-// /tmp/qp_radio_levels. It starts only by a tap, and an alarm stops it.
+// /tmp/qp_radio_levels. It never starts by itself: a tap, three claps, or the timer that had stopped it. An alarm stops it.
 Item {
     id: radio
 
@@ -81,6 +82,12 @@ Item {
     }
     function toggle() {
         playing = !playing
+    }
+    // three claps. A loud radio in the night because of a noise is worse than no radio
+    function clapped() {
+        var d = new Date()
+        if (playing || !(mods.quietEnabled && Common.inside(d.getHours() * 60 + d.getMinutes(), mods.quietFrom, mods.quietTo)))
+            toggle()
     }
     function select(station) {
         mods.radioLast = JSON.stringify(station)

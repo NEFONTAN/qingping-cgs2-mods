@@ -43,8 +43,9 @@ Item {
     Rectangle {
         id: pill
         anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: island.open || !countdown.active ? 0 : -36 // room for the timer's
         y: island.open ? 24 : 4
-        width: island.open ? 680 : 330
+        width: island.open ? 680 : countdown.active ? 280 : 330
         height: island.open ? 476 : 66
         radius: island.open ? 56 : 33
         color: "#000000"
@@ -89,7 +90,7 @@ Item {
             visible: !island.open
             QText {
                 x: 28
-                width: 220
+                width: countdown.active ? 176 : 220
                 anchors.verticalCenter: parent.verticalCenter
                 elide: Text.ElideRight
                 font.pixelSize: 24

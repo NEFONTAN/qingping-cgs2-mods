@@ -3,7 +3,7 @@ sha256 4348fc8abc61486bf15a95f5d55764cd5eeac828e79f953b8b420413a48a3378
 @ 5 0
 +import "qrc:/Mods/common.js" as Common
 @ 15 0
-+    readonly property bool big: mods.mainView === 1
++    property bool big: mods.mainView === 1
 +
 +    function fullName() {
 +        if (!primary) return ""

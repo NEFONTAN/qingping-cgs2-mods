@@ -1,7 +1,7 @@
 file Main/Views/AirDatas/AirDataSmallCard.qml
 sha256 9b67a05d22fefa2987bb95e94445e5c868fa1610646b8a0ea2d1c9a51f02e1e7
 @ 16 0
-+    readonly property bool big: mods.mainView === 1
++    property bool big: mods.mainView === 1
 @ 78 0
 +    function shortName() {
 +        if (!primary) return ""

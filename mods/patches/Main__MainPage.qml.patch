@@ -2,11 +2,46 @@ file Main/MainPage.qml
 sha256 7d3086894420d9e581171247fd33022632b0e9c092cb4fd066c2f6b54d016b6e
 @ 9 0
 +import "qrc:/Mods"
+@ 50 0
++                z: 1 // over a main screen that paints its own sky
+@ 59 0
++                z: 1
+@ 61 1
++                anchors.top: parent.top
+@ 77 0
++            SwipeCatcher {
++                anchors.fill: parent
++                view: view
++                allowed: mods.carouselOn && !carousel.opened && control.carouselScreen() !== ""
++                onSwiped: carousel.show(control.carouselScreen())
 @ 143 0
++            }
++            Carousel {
++                id: carousel
++                z: 30
++                onOpenedChanged: control.carouselOpen = opened
++                onSetup: {
++                    setupRequest.kind = kind
++                    openPage(screen === "first" ? "qrc:/Mods/FirstScreenPage.qml" : "qrc:/Mods/SecondScreenPage.qml")
++                }
++            }
 +            RadioIsland {
 +                z: 20
 +            }
++            CountdownIsland {
++                z: 19
++                onTapped: openPage("qrc:/Mods/CountdownPage.qml")
++            }
 @ 160 0
++    }
++    property bool carouselOpen: false
++    // whose looks a swipe up or down would go through: "" none (the quick menu, a list that scrolls itself,
++    // a warning over the screen)
++    function carouselScreen() {
++        var name = shownPage()
++        if (name === "airDatasView")
++            return airdataController.isTVOCWarning ? "" : "first"
++        return name === "summaryView" && !(alarmManager.delayedAlarms.length > 0) ? "second" : ""
 +    }
 +    QtObject { Component.onCompleted: swapHost.page = control }
 +    // The main screen on show ("" while a page is open over it), and a way to show another one. The path

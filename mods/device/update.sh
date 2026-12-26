@@ -71,6 +71,11 @@ case $1 in # for a look by hand or a test
 check) check; exit ;;
 install) install; exit ;;
 esac
+# a second of waiting for a line that never comes: "sleep" is a program to be started, every second of the day
+TICK=/tmp/qp_update.tick
+rm -f $TICK
+mkfifo $TICK && exec 4<>$TICK || TICK=
+second() { if [ -n "$TICK" ]; then read -r -t 1 _ <&4; else sleep 1; fi; }
 while true; do
     if [ -s $WANT ]; then
         want=$(cat $WANT)
@@ -80,5 +85,5 @@ while true; do
         install) (install) ;;
         esac
     fi
-    sleep 1
+    second
 done

@@ -2,8 +2,13 @@ file Main/Views/AirDatas/AirDatasView.qml
 sha256 78e5146ea5106046bcfd92fdb1d9fe36c51621b107360ab943eadad86fd7a152
 @ 6 0
 +import "qrc:/Mods"
+@ 8 0
++    id: screenRoot
++    property int look: mods.mainView
 @ 16 0
-+        visible: mods.mainView < 2
++        visible: screenRoot.look < 2
+@ 34 0
++                    big: screenRoot.look === 1
 @ 35 1
 +                    sensorName: largeSet.main()
 @ 37 2
@@ -18,6 +23,8 @@ sha256 78e5146ea5106046bcfd92fdb1d9fe36c51621b107360ab943eadad86fd7a152
 @ 64 1
 @ 66 0
 +                Component.onCompleted: fill()
+@ 184 0
++                    big: screenRoot.look === 1
 @ 186 2
 +                    primary: largeSet.reading(model.name)
 +                    secondary: sencondarySensors[model.name]
@@ -28,7 +35,7 @@ sha256 78e5146ea5106046bcfd92fdb1d9fe36c51621b107360ab943eadad86fd7a152
 @ 220 0
 +        }
 +    }
-+    LargeSet { id: largeSet }
++    LargeSet { id: largeSet; look: screenRoot.look }
 +    Connections {
 +        target: mods
 +        onLargeSetChanged: refill()
@@ -42,7 +49,13 @@ sha256 78e5146ea5106046bcfd92fdb1d9fe36c51621b107360ab943eadad86fd7a152
 +        mainCard.secondary = sencondarySensors[name]
 +    }
 +    Loader {
-+        active: mods.mainView >= 2
++        active: screenRoot.look >= 2 && screenRoot.look < 5
 +        sourceComponent: BigView {
-+            kind: mods.mainView
++            kind: screenRoot.look
++            onTapped: mainCard.gotoPage(airType, true)
++        }
++    }
++    Loader {
++        active: screenRoot.look === 5
++        sourceComponent: Station {
 +            onTapped: mainCard.gotoPage(airType, true)

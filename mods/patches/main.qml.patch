@@ -7,11 +7,54 @@ sha256 e1e80465b899070c01711488e49b369c3f3b6b4a5dbbaa47623f09f8b6a08fbb
 +    ModSettings { id: mods }
 +    Market { id: market }
 +    Radio { id: radio }
++    Countdown {
++        id: countdown
++        onFinished: {
++            var wasPlaying = radio.playing
++            radio.playing = false
++            if (mods.timerStopRadio && wasPlaying)
++                return
++            timeIsUp.resumeRadio = wasPlaying
++            timeIsUp.due = true
++            timeIsUp.show()
++        }
++    }
++    // the timer's window: not over an alarm clock that rings, after it
++    Connections {
++        id: timeIsUp
++        target: stackView1
++        property bool due: false
++        property bool resumeRadio: false
++        property var notice: null
++        function show() {
++            var top = stackView1.currentItem
++            if (notice)
++                notice.covered = top !== notice
++            if (!due || (top && top.alarmId !== undefined))
++                return
++            due = false
++            screenManager.requestScreenOn()
++            notice = stackView1.push("qrc:/Mods/CountdownDone.qml", {resumeRadio: resumeRadio, dismiss: function () {
++                notice = null
++                stackView1.pop()
++            }})
++        }
++        onCurrentItemChanged: Qt.callLater(show)
++    }
 +    QtObject { id: saverPreview; property bool on: false; property bool night: false }
 +    QtObject { id: swapHost; property var page: null }
++    QtObject { id: setupRequest; property int kind: -1 } // the carousel's "Set up": which settings to open at
 @ 42 0
 +
++    Clap {
++        id: clap
++        onHeard: swapper.clapped()
++        onSkip: if (!trying) radio.step(1)
++        onThrice: if (!trying) radio.clapped()
++    }
++    Preload { id: preload }
 +    ScreenSwap {
++        id: swapper
 +        outer: stackView1
 +        inner: stackView2
 +        saver: screenSaverPage

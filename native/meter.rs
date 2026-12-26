@@ -1,8 +1,13 @@
-//! qpmeter FILE: sits between the radio's player and aplay. It passes 16-bit stereo 48000 Hz through and
-//! writes to FILE how loud each of twelve frequency bands is (0..100), about twenty times a second: the
+//! qpmeter FILE [RING]: sits between the radio's player and aplay, 16-bit stereo 48000 Hz. The device's one
+//! loudspeaker plays the left channel only, so both channels go out as their mean: nothing of the music is lost.
+//! It writes to FILE how loud each of twelve frequency bands is (0..100), about twenty times a second: the
 //! bars on the screen dance to it. A band is measured against its own recent loudest, so any volume moves them.
+//! What is played also goes to RING, for the ear that listens for claps through it (echo.rs).
 use std::collections::VecDeque;
 use std::io::{Read, Write};
+
+mod echo;
+mod thin;
 
 const RATE: f32 = 48000.0;
 const BLOCK: usize = 2048; // frames, 43 ms
@@ -64,15 +69,32 @@ fn main() {
     let mut bytes = [0u8; BLOCK * 4];
     let mut top = [8.0f32; 12];
     let mut waiting = VecDeque::new();
+    let mut ring = std::env::args().nth(2).and_then(|p| echo::Ring::create(&p));
+    let mut thin = thin::Thin::new(3, 7900.0);
+    let (mut mono, mut spare, mut slow) = ([0f32; BLOCK], Vec::new(), Vec::new());
     while input.read_exact(&mut bytes).is_ok() {
+        for (m, frame) in mono.iter_mut().zip(bytes.chunks_exact_mut(4)) {
+            let left = i16::from_le_bytes([frame[0], frame[1]]) as i32;
+            let right = i16::from_le_bytes([frame[2], frame[3]]) as i32;
+            let both = ((left + right) / 2) as i16;
+            frame[..2].copy_from_slice(&both.to_le_bytes());
+            frame[2..].copy_from_slice(&both.to_le_bytes());
+            *m = both as f32;
+        }
+        if let Some(ring) = ring.as_mut() { // before it sounds, never after
+            spare.extend_from_slice(&mono);
+            let whole = spare.len() / 3 * 3;
+            slow.resize(whole / 3, 0.0);
+            thin.take(&spare[..whole], &mut slow);
+            spare.drain(..whole);
+            ring.put(&slow);
+        }
         if output.write_all(&bytes).and_then(|_| output.flush()).is_err() {
             break;
         }
         let (mut re, mut im) = ([0.0f32; BLOCK], [0.0f32; BLOCK]);
-        for (i, (sample, frame)) in re.iter_mut().zip(bytes.chunks_exact(4)).enumerate() {
-            let left = i16::from_le_bytes([frame[0], frame[1]]) as f32;
-            let right = i16::from_le_bytes([frame[2], frame[3]]) as f32;
-            *sample = (left + right) / 2.0 * window[i];
+        for (i, sample) in re.iter_mut().enumerate() {
+            *sample = mono[i] * window[i];
         }
         transform(&mut re, &mut im);
         let mut line = String::new();

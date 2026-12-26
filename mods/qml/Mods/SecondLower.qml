@@ -7,9 +7,12 @@ import "qrc:/Main/Views/Summary"
 Item {
     id: control
     anchors.fill: parent
+    z: mods.liveSky ? -1 : 0 // the living sky lies behind the factory's date and clock
 
-    readonly property int lower: mods.secondLower
+    property int lower: mods.secondLower
     readonly property bool forecast: lower === 1 || lower === 2
+    // over the sky the boxes are dark, so that the figures stand out from it
+    readonly property color box: mods.liveSky ? "#47000000" : "#1AFFFFFF"
     readonly property var cards: {
         if (lower === 3)
             return mods.marketOn && mods.marketCards ? mods.marketCards.split(",") : []
@@ -101,7 +104,7 @@ Item {
     }
 
     function fetch() {
-        if (forecast)
+        if (forecast || lower === 4)
             locationController.getWeatherForecast()
     }
 
@@ -127,10 +130,23 @@ Item {
     }
 
     Timer {
-        interval: control.columns.length ? 30 * 60 * 1000 : 60 * 1000
-        running: control.forecast
+        // half an hour, or a minute while there is no forecast yet
+        interval: (control.lower === 4 ? locationController.weatherFDList : control.columns).length ? 30 * 60 * 1000 : 60 * 1000
+        running: control.forecast || control.lower === 4
         repeat: true
         onTriggered: control.fetch()
+    }
+
+    Loader { // the sky outside, moving, under everything here
+        active: mods.liveSky
+        source: "qrc:/Mods/LiveWeather.qml"
+    }
+
+    Loader { // "Daily table": the days have the whole lower half
+        x: 30
+        y: 350
+        active: control.lower === 4
+        source: "qrc:/Mods/DayBars.qml"
     }
 
     Item {
@@ -138,15 +154,14 @@ Item {
         y: control.forecast ? 350 : 360
         width: 660
         height: 150
-        visible: !control.noWeather
+        visible: !control.noWeather && control.lower !== 4
 
         QMouseArea {
             onClick: openPage("qrc:/Forecast/Weather/WeatherPage.qml")
         }
         Rectangle {
             anchors.fill: parent
-            color: "#FFFFFF"
-            opacity: 0.1
+            color: control.box
             radius: 20
         }
         RowLayout {
@@ -207,8 +222,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: "#FFFFFF"
-            opacity: 0.1
+            color: control.box
             radius: 20
         }
         QMouseArea {

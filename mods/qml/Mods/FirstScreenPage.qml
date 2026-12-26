@@ -1,13 +1,13 @@
 import QtQuick 2.0
-import QtQuick.Layouts 1.3
 import Qing.Frames 1.0
 import Qing.Controls 1.0
-import "qrc:/Modules/Screen"
 
-// "First screen": the view, which readings go to its places, and a preview.
+// "First screen": the gallery of its looks, and the settings of each.
 QPage {
     id: control
-    property var names: [] // the views' names, in the order of mods.mainView
+    // the views' names, in the order of mods.mainView
+    readonly property var names: [qsTr("Default"), qsTr("Large names"), qsTr("Three big rows"), qsTr("One big and two small"),
+                         qsTr("Six tiles"), qsTr("Weather station")]
     readonly property var readings: [["time", qsTr("Clock")], ["co2", "CO2"], ["temp", qsTr("Temperature")], ["humi", qsTr("Humidity")],
                                      ["pm25", "PM2.5"], ["pm10", "PM10"], ["tvoc", "eTVOC"], ["noise", qsTr("Noise")]]
 
@@ -29,45 +29,40 @@ QPage {
         mods.setPlaces(kind, list)
     }
 
+    property bool direct: false // opened from the carousel's "Set up": "back" leads to the main screen again
+
+    function open(kind) {
+        if (kind === 1)
+            mainStackView.push(largePage)
+        else if (kind === 5)
+            mainStackView.push(stationPage)
+        else if (kind > 1)
+            mainStackView.push(placesPage, {"kind": kind})
+    }
+    function back() {
+        if (direct)
+            exited()
+        else
+            mainStackView.pop()
+    }
+    Component.onCompleted: {
+        var kind = setupRequest.kind
+        if (kind < 0)
+            return
+        setupRequest.kind = -1
+        title = qsTr("First screen")
+        direct = true
+        open(kind)
+    }
+
     initialItem: QChildPage {
         title: control.title
         onExited: control.exited()
-        ScreenSaverComboBox {
-            x: 30
-            width: 660
-            anchors.top: parent.top
-            anchors.bottom: show.top
-            anchors.bottomMargin: 12
-            clip: true
-            plainValues: [0]
-            model: ListModel {
-                id: views
-            }
-            function fill() {
-                for (var i = 0; i < control.names.length; i++)
-                    views.append({"text": control.names[i], "value": i})
-            }
-            Component.onCompleted: fill()
-            currentValue: mods.mainView
-            onCurrentValueChanged: if (currentValue !== mods.mainView) mods.mainView = currentValue
-            onEdit: function (value) {
-                mods.mainView = value
-                if (value === 1)
-                    control.mainStackView.push(largePage)
-                else if (value > 1) // the right edge of a row reports an edit even without the icon
-                    control.mainStackView.push(placesPage, {"kind": value})
-            }
-        }
-        QButton {
-            id: show
-            x: 30
-            width: 660
-            height: 80
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 16
-            radius: 24
-            text: qsTr("Preview")
-            onClicked: control.mainStackView.push(previewPage)
+        Carousel {
+            embedded: true
+            // not when only the settings of one look are wanted: known a moment later
+            Component.onCompleted: Qt.callLater(function () { if (!control.direct) show("first") })
+            onSetup: control.open(kind)
         }
     }
 
@@ -75,7 +70,7 @@ QPage {
         id: largePage
         QChildPage {
             title: control.names[1]
-            onExited: control.mainStackView.pop()
+            onExited: control.back()
             QFlickable {
                 anchors.fill: parent
                 contentWidth: width
@@ -146,13 +141,65 @@ QPage {
     }
 
     Component {
+        id: stationPage
+        StationPage {
+            onExited: control.back()
+            onChooseGraph: control.mainStackView.push(graphPage)
+        }
+    }
+
+    Component {
+        id: graphPage
+        QChildPage {
+            title: qsTr("Graph for 12 hours")
+            onExited: control.mainStackView.pop()
+            QFlickable {
+                anchors.fill: parent
+                contentWidth: width
+                contentHeight: sensors.height + 20
+                Column {
+                    id: sensors
+                    x: 30
+                    spacing: 12
+                    Repeater {
+                        model: control.readings.slice(1) // not the clock
+                        Rectangle {
+                            width: 660
+                            height: 80
+                            radius: 24
+                            color: "#1AFFFFFF"
+                            opacity: graphPress.pressed ? 0.5 : 1
+                            QText { x: 30; anchors.verticalCenter: parent.verticalCenter; text: modelData[1] }
+                            Image {
+                                visible: mods.stationGraph === modelData[0]
+                                anchors.right: parent.right
+                                anchors.rightMargin: 30
+                                anchors.verticalCenter: parent.verticalCenter
+                                source: "qrc:/common/checked.png"
+                            }
+                            MouseArea {
+                                id: graphPress
+                                anchors.fill: parent
+                                onClicked: {
+                                    mods.stationGraph = modelData[0]
+                                    control.mainStackView.pop()
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Component {
         id: placesPage
         QChildPage {
             id: placesRoot
             property int kind: 2
             readonly property real shrink: 450 / 720
             title: control.names[kind]
-            onExited: control.mainStackView.pop()
+            onExited: control.back()
             Item {
                 anchors.fill: parent
                 Item {
@@ -214,15 +261,6 @@ QPage {
                     opacity: 0.5
                     text: qsTr("Tap a place to choose a reading")
                 }
-                QButton {
-                    x: 30
-                    y: 508
-                    width: 660
-                    height: 80
-                    radius: 24
-                    text: qsTr("Preview")
-                    onClicked: control.mainStackView.push(previewPage)
-                }
             }
         }
     }
@@ -280,29 +318,6 @@ QPage {
                         }
                     }
                 }
-            }
-        }
-    }
-
-    Component {
-        id: previewPage
-        Item {
-            Rectangle {
-                anchors.fill: parent
-                color: "black"
-            }
-            Loader {
-                anchors.fill: parent
-                source: "qrc:/Main/Views/AirDatas/AirDatasView.qml"
-            }
-            Loader {
-                width: 720
-                height: 72
-                source: "qrc:/Main/Header/HeaderBar.qml"
-            }
-            MouseArea {
-                anchors.fill: parent
-                onClicked: control.mainStackView.pop()
             }
         }
     }

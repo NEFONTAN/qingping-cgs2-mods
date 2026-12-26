@@ -7,10 +7,11 @@ QtObject {
     readonly property var names: ({"co2": "airCO2", "temp": "airTEMP", "humi": "airHUMI", "pm25": "airPM25",
                                    "pm10": "airPM10", "tvoc": "airTVOC", "noise": "airNoise", "time": "airTIME"})
     property Clock clock: Clock {}
+    property int look: mods.mainView // the look this screen shows: a carousel's card may show another
 
     // a function, not a property: the screen is filled again from the same signal that would update one
     function own() {
-        return mods.mainView === 1 && mods.largeSet !== ""
+        return look === 1 && mods.largeSet !== ""
     }
     function reading(name) {
         if (name === "airTIME")

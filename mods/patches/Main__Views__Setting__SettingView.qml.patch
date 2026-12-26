@@ -5,8 +5,17 @@ sha256 6fbe2d84a3228813e044e918a6cea0eb788ff2139a94b3ab0bfc11a7c2dcdf02
 @ 12 0
 +        id: buttons
 @ 59 0
++    // beside the four: the timer on the alarm's side, the radio on the other
 +    MediaButton {
 +        anchors.centerIn: buttons
++        anchors.horizontalCenterOffset: -230
++        size: control.buttonSize
++        icon: "timer"
++        onClicked: openPage("qrc:/Mods/CountdownPage.qml")
++    }
++    MediaButton {
++        anchors.centerIn: buttons
++        anchors.horizontalCenterOffset: 230
 +        size: control.buttonSize
 +        icon: "radio"
 +        visible: mods.radioOn

@@ -15,8 +15,6 @@ sha256 14444264399c83989b736b556ec1f269191ba975c2cf5e3038f474defc97e241
 +            return limited ? qsTr("Charging to 80 %") : qsTr("Charging")
 +        case "full":
 +        case "paused":
-+            if (limited)
-+                return qsTr("Charging paused · on cable")
 +            return charger === "full" || batteryManager.capacity >= 90 ? qsTr("Charged · on cable")
 +                                                                       : qsTr("Not charging · on cable")
 +        }
@@ -55,7 +53,7 @@ sha256 14444264399c83989b736b556ec1f269191ba975c2cf5e3038f474defc97e241
 +            }
 +            Item {
 +                width: parent.width
-+                height: 392
++                height: 376
 +                QText {
 +                    x: 30
 +                    y: 8
@@ -84,7 +82,7 @@ sha256 14444264399c83989b736b556ec1f269191ba975c2cf5e3038f474defc97e241
 +                    labels: ["80 %", "100 %"]
 +                    values: [80, 100]
 +                    value: control.limited ? 80 : 100
-+                    onPicked: mods.chargeMode = choice === 80 ? 80 : 0
++                    onPicked: mods.chargeMode = choice === 100 ? 0 : choice
 +                }
 +                QText {
 +                    x: 30
@@ -92,7 +90,7 @@ sha256 14444264399c83989b736b556ec1f269191ba975c2cf5e3038f474defc97e241
 +                    width: parent.width - 60
 +                    wrapMode: Text.WordWrap
 +                    elide: Text.ElideNone
-+                    text: control.limited ? qsTr("Charges to 80 %, then runs on the cable. Starts again at 75 %.")
++                    text: control.limited ? qsTr("Charges to 80 % and holds it, charges again from 75 %.")
 +                                          : qsTr("Factory setting: charges to 100 %, then only tops up.")
 +                }
 +                QText {
@@ -107,7 +105,7 @@ sha256 14444264399c83989b736b556ec1f269191ba975c2cf5e3038f474defc97e241
 +                                          : qsTr("A battery kept full ages faster.")
 +                }
 +                Rectangle {
-+                    y: 274
++                    y: 310
 +                    width: parent.width
 +                    height: 60
 +                    radius: 24
@@ -118,17 +116,5 @@ sha256 14444264399c83989b736b556ec1f269191ba975c2cf5e3038f474defc97e241
 +                        color: control.limited && control.charger !== "battery" ? "#00C853" : "white"
 +                        text: control.chargerText
 +                    }
-+                }
-+                QText {
-+                    x: 30
-+                    y: 344
-+                    width: parent.width - 60
-+                    wrapMode: Text.WordWrap
-+                    elide: Text.ElideNone
-+                    font.pixelSize: 26
-+                    color: "#ffd600"
-+                    opacity: 0.8
-+                    visible: control.limited
-+                    text: qsTr("Unplugging the cable may cause glitches.")
 +                }
 @ 27 2

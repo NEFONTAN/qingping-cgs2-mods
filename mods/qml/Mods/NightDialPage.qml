@@ -20,8 +20,6 @@ QPage {
         onExited: control.exited()
         Item {
             anchors.fill: parent
-            readonly property real shrink: 480 / 720
-
             Item {
                 id: holder
                 x: 120
@@ -62,27 +60,6 @@ QPage {
                         anchors.fill: parent
                         onClicked: control.mainStackView.push(pickPage, {"place": index})
                     }
-                    Rectangle {
-                        visible: parent.filled
-                        x: parent.width - 26
-                        y: -8
-                        width: 34
-                        height: 34
-                        radius: 17
-                        color: "#333333"
-                        border.color: "white"
-                        border.width: 2
-                        QText {
-                            anchors.centerIn: parent
-                            font.pixelSize: 24
-                            text: "×"
-                        }
-                        MouseArea {
-                            anchors.fill: parent
-                            anchors.margins: -6
-                            onClicked: control.put(index, "none")
-                        }
-                    }
                 }
             }
             QOptionItem {
@@ -111,8 +88,15 @@ QPage {
                     width: 660
                     height: 1300
                     currentValue: mods.dialPlaces.split(",")[place]
-                    onCurrentValueChanged: if (currentValue && currentValue !== mods.dialPlaces.split(",")[place])
-                                               control.put(place, currentValue)
+                    onCurrentValueChanged: {
+                        if (!currentValue || currentValue === mods.dialPlaces.split(",")[place])
+                            return
+                        control.put(place, currentValue)
+                        Qt.callLater(control.mainStackView.pop)
+                    }
+                    // the first row takes the reading off where there is one
+                    Component.onCompleted: if (mods.dialPlaces.split(",")[place] !== "none")
+                                               model.setProperty(0, "text", qsTr("Remove"))
                     model: ListModel {
                         ListElement {
                             text: qsTr("Empty")

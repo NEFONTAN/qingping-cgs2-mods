@@ -1,63 +1,94 @@
 import QtQuick 2.0
-import QtQuick.Layouts 1.3
 import Qing.Frames 1.0
 import Qing.Controls 1.0
-import "qrc:/Modules/Screen"
 
-// "Second screen": what is at the bottom of it, the cards, and a preview.
+// "Second screen": the gallery of what stands at its bottom, and the settings of each.
 QPage {
     id: control
+
+    property bool direct: false // opened from the carousel's "Set up": "back" leads to the main screen again
+
+    function open(kind) {
+        mainStackView.push(kind === 3 ? marketPage : kind === 0 ? cardsPage : forecastPage)
+    }
+    function back() {
+        if (direct)
+            exited()
+        else
+            mainStackView.pop(null)
+    }
+    Component.onCompleted: {
+        var kind = setupRequest.kind
+        if (kind < 0)
+            return
+        setupRequest.kind = -1
+        title = qsTr("Second screen")
+        direct = true
+        open(kind)
+    }
 
     initialItem: QChildPage {
         title: control.title
         onExited: control.exited()
-        ColumnLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 30
-            anchors.rightMargin: 30
-            anchors.bottomMargin: 16
-            spacing: 12
-            QCategoryItem {
-                text: qsTr("At the bottom")
-            }
-            ScreenSaverComboBox {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                plainValues: [1, 2]
-                model: ListModel {
-                    ListElement {
-                        text: qsTr("Cards")
-                        value: 0
-                    }
-                    ListElement {
-                        text: qsTr("Hourly forecast")
-                        value: 1
-                    }
-                    ListElement {
-                        text: qsTr("Daily forecast")
-                        value: 2
-                    }
-                    ListElement {
-                        text: qsTr("Rates and quotes")
-                        value: 3
+        Carousel {
+            embedded: true
+            // not when only the settings of one look are wanted: known a moment later
+            Component.onCompleted: Qt.callLater(function () { if (!control.direct) show("second") })
+            onSetup: control.open(kind)
+        }
+    }
+
+    Component {
+        id: forecastPage
+        QChildPage {
+            title: qsTr("Forecast")
+            onExited: control.back()
+            Item { // the screen as it will be
+                x: 195
+                width: 330
+                height: 330
+                Item {
+                    width: 720
+                    height: 720
+                    scale: 330 / 720
+                    transformOrigin: Item.TopLeft
+                    clip: true
+                    Rectangle { anchors.fill: parent; color: "black" }
+                    Loader {
+                        width: 720
+                        height: 720
+                        source: "qrc:/Main/Views/Summary/SummaryView.qml"
                     }
                 }
-                currentValue: mods.secondLower
-                onCurrentValueChanged: if (currentValue !== mods.secondLower) mods.secondLower = currentValue
-                onEdit: function (value) {
-                    mods.secondLower = value
-                    if (value === 0)
-                        control.mainStackView.push(cardsPage)
-                    else if (value === 3)
-                        control.mainStackView.push(marketPage)
+                Rectangle {
+                    anchors.fill: parent
+                    color: "transparent"
+                    border.color: "#5a5a5a"
+                    border.width: 2
+                    radius: 14
                 }
             }
-            QButton {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 80
-                radius: 24
-                text: qsTr("Preview")
-                onClicked: control.mainStackView.push(previewPage)
+            Column {
+                x: 30
+                y: 346
+                width: 660
+                spacing: 16
+                Segmented {
+                    width: parent.width
+                    labels: [qsTr("By hours"), qsTr("By days"), qsTr("Table")]
+                    values: [1, 2, 4]
+                    value: mods.secondLower
+                    onPicked: {
+                        mods.forecastKind = choice
+                        mods.secondLower = choice
+                    }
+                }
+                QSwitchItem {
+                    width: parent.width
+                    text: qsTr("Live weather behind")
+                    checked: mods.liveSky
+                    onCheckedChanged: if (checked !== mods.liveSky) mods.liveSky = checked
+                }
             }
         }
     }
@@ -66,7 +97,7 @@ QPage {
         id: cardsPage
         QChildPage {
             title: qsTr("On the cards")
-            onExited: control.mainStackView.pop(null)
+            onExited: control.back()
             QFlickable {
                 anchors.fill: parent
                 contentWidth: width
@@ -75,6 +106,12 @@ QPage {
                     id: column
                     x: 30
                     width: 660
+                    QSwitchItem {
+                        width: parent.width
+                        text: qsTr("Live weather behind")
+                        checked: mods.liveSky
+                        onCheckedChanged: if (checked !== mods.liveSky) mods.liveSky = checked
+                    }
                     QNoticeItem {
                         width: parent.width
                         implicitHeight: 80
@@ -148,7 +185,7 @@ QPage {
         id: marketPage
         QChildPage {
             title: qsTr("Rates and quotes")
-            onExited: control.mainStackView.pop(null)
+            onExited: control.back()
             QFlickable {
                 anchors.fill: parent
                 contentWidth: width
@@ -157,6 +194,12 @@ QPage {
                     id: rates
                     x: 30
                     width: 660
+                    QSwitchItem {
+                        width: parent.width
+                        text: qsTr("Live weather behind")
+                        checked: mods.liveSky
+                        onCheckedChanged: if (checked !== mods.liveSky) mods.liveSky = checked
+                    }
                     QNoticeItem {
                         width: parent.width
                         implicitHeight: 80
@@ -181,24 +224,6 @@ QPage {
                         onCurrentValueChanged: if (currentValue && currentValue.join) mods.marketCards = currentValue.join(",")
                     }
                 }
-            }
-        }
-    }
-
-    Component {
-        id: previewPage
-        Item {
-            Rectangle {
-                anchors.fill: parent
-                color: "black"
-            }
-            Loader {
-                anchors.fill: parent
-                source: "qrc:/Main/Views/Summary/SummaryView.qml"
-            }
-            MouseArea {
-                anchors.fill: parent
-                onClicked: control.mainStackView.pop()
             }
         }
     }

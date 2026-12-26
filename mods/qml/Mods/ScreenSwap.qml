@@ -3,9 +3,11 @@ import "common.js" as Common
 
 // Shows another screen by the clock: at night turns the night saver on by itself, and by day, if asked,
 // changes the first screen for the second one (or the screen saver) and back. A touch puts both off; alarms
-// and the over-limit window are never covered.
+// and the over-limit window are never covered. Two claps change it too.
 Item {
     id: swap
+    // by the clock only when the claps are not the way chosen
+    readonly property bool byTime: mods.swapOn && !mods.clapOn
     property var outer     // the stack alarms and windows open on
     property var inner     // the stack the screen saver opens on
     property var saver     // the screen saver component
@@ -14,7 +16,7 @@ Item {
     property int pause: 0  // seconds left after the last touch before screens change again
     property int idle: 0   // seconds without a touch, counted at night
     property int nightWait: 60
-    property string opened: "" // why the saver is up because of us: "night", "swap", or "" when it is not ours
+    property string opened: "" // why the saver is up because of us: "night", "swap", "clap", or "" when not ours
     anchors.fill: parent
     z: 100
 
@@ -24,7 +26,7 @@ Item {
     }
     // "first", "second" (the other screen of the pair) or "" when nothing is to be changed
     function place() {
-        if (outer.depth !== 1)
+        if (outer.depth !== 1 || (page && page.carouselOpen))
             return ""
         if (opened === "swap")
             return "second"
@@ -64,8 +66,9 @@ Item {
             return
         }
         idle = 0
-        if (!mods.swapOn) {
-            hideSaver()
+        if (!swap.byTime) {
+            if (opened !== "clap")
+                hideSaver()
             shown = 0
             return
         }
@@ -92,11 +95,42 @@ Item {
         }
     }
 
+    // Two claps: a saver that is up goes away; else the other screen of the pair. A dark screen is only lit.
+    function clapped() {
+        if (!screenManager.isScreenOn) {
+            if (mods.clapWake)
+                screenManager.requestScreenOn()
+            return
+        }
+        if (outer.depth !== 1 || (page && page.carouselOpen))
+            return
+        if (inner.depth > 1) {
+            if (opened !== "")
+                hideSaver()
+            else if (screenManager.closeScreenSaver) // the program's own saver: the way it closes it itself
+                screenManager.closeScreenSaver()
+            else
+                inner.pop()
+        } else {
+            var name = page ? page.shownPage() : ""
+            if (name === "airDatasView" && mods.swapTo > 0) {
+                saverPreview.night = mods.swapTo === 2
+                openSaver("clap")
+            } else if (name === "airDatasView")
+                page.showPage("summaryView")
+            else if (name === "summaryView")
+                page.showPage("airDatasView")
+            else
+                return
+        }
+        idle = 0 // as after a touch
+    }
+
     // The program asked for its saver while ours was up (it asks once): the saver on screen is its own now,
     // so the morning or the swap does not close it.
     Connections {
         target: screenManager
-        function onOpenScreenSaver() {
+        onOpenScreenSaver: { // written the old way: the device's Qt 5.14 does not know the new one
             if (swap.opened === "")
                 return
             swap.opened = ""
@@ -106,20 +140,20 @@ Item {
     // Nothing to do with both off. Changing screens counts seconds; the night alone is looked at every ten.
     Timer {
         id: timer
-        interval: mods.swapOn ? 1000 : 10000
-        running: mods.swapOn || mods.nightEnabled
+        interval: swap.byTime ? 1000 : 10000
+        running: swap.byTime || mods.nightEnabled
         repeat: true
         onTriggered: swap.tick()
         onRunningChanged: if (!running) swap.hideSaver()
     }
     MouseArea {
         anchors.fill: parent
-        visible: mods.swapOn || mods.nightEnabled
+        visible: swap.byTime || mods.nightEnabled || mods.clapOn
         onPressed: {
             swap.pause = mods.swapPause
             swap.shown = 0
             swap.idle = 0
-            var ours = swap.opened !== ""
+            var ours = swap.opened !== "" && swap.inner.depth > 1
             swap.hideSaver()
             // the touch that only closes the saver goes no further; under an alarm window it is the window's
             if (!ours || swap.outer.depth !== 1)

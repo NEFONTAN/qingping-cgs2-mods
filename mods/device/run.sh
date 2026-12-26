@@ -3,13 +3,24 @@
 M=/data/mods
 APP=/qingping/bin/QingSnow2App
 
-# where the charge limit helper is not going to run, its "charging off" must not stay behind
+# where the charge limit helper is not going to run, what it set in the charger must not stay behind: its pause,
+# its lower voltage, the "charging off" of version 1.3
 charger_back() {
-    [ "$(i2cget -f -y 0 0x20 0xe4 2>/dev/null)" = 0x20 ] || return 0
-    i2cset -f -y 0 0x20 0xe4 0xa0
-    i2cset -f -y 0 0x20 0xe6 0x00 # the charger starts again only after the cable input is cycled
+    ours=
+    [ "$(i2cget -f -y 0 0x20 0xe9 2>/dev/null)" != 0x10 ] || { i2cset -f -y 0 0x20 0xe9 0xff; ours=1; }
+    case $(i2cget -f -y 0 0x20 0xe4 2>/dev/null) in
+    0x20|0x80) i2cset -f -y 0 0x20 0xe4 0xa0; ours=1 ;;
+    esac
+    [ -n "$ours" ] || return 0
+    i2cset -f -y 0 0x20 0xe6 0x00 # the charger starts again only after it is switched off and on
     sleep 0.5
     i2cset -f -y 0 0x20 0xe6 0x40
+}
+helpers_off() {
+    for helper in battery radio update clap; do
+        pkill -f "^sh $M/$helper.sh" 2>/dev/null
+    done
+    sleep 2 # they put things back before they go
 }
 
 # three starts in a row that did not live two minutes: factory behaviour until reinstalled
@@ -19,10 +30,12 @@ case $fails in
 esac
 # an update over the air that did not come up: back to the version before it ("fresh" marks an untried one)
 if [ "$fails" -ge 3 ] && [ -e $M/fresh ] && [ -d $M.prev ]; then
+    helpers_off # the ones of the version before are to start
     rm -rf $M.bad
     mv $M $M.bad && mv $M.prev $M && echo 0 > $M/fails && fails=0
 fi
 if [ -e $M/disabled ] || [ "$fails" -ge 3 ]; then
+    helpers_off
     charger_back
     exec $APP "$@"
 fi

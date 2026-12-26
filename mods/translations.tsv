@@ -43,17 +43,15 @@ BatteryPage	Percent inside icon	Процент внутри значка
 BatteryPage	Show Battery Precentage	Показать процент заряда батареи
 BatteryPage	Charge limit	Предел заряда
 BatteryPage	experiment	эксперимент
-BatteryPage	Charges to 80 %, then runs on the cable. Starts again at 75 %.	Заряжает до 80 %, дальше работает от кабеля. Снова начинает с 75 %.
+BatteryPage	Charges to 80 % and holds it, charges again from 75 %.	Заряжает до 80 % и держит, снова заряжает с 75 %.
 BatteryPage	Factory setting: charges to 100 %, then only tops up.	Заводская настройка: заряжает до 100 %, потом только подзаряжает.
 BatteryPage	The battery lasts longer this way.	Так батарея служит дольше.
 BatteryPage	A battery kept full ages faster.	Всегда полная батарея стареет быстрее.
 BatteryPage	Running on battery	Работает от батареи
 BatteryPage	Charging to 80 %	Заряжается до 80 %
 BatteryPage	Charging	Заряжается
-BatteryPage	Charging paused · on cable	Зарядка на паузе · от кабеля
 BatteryPage	Charged · on cable	Заряжена · от кабеля
 BatteryPage	Not charging · on cable	Не заряжается · от кабеля
-BatteryPage	Unplugging the cable may cause glitches.	Возможны сбои при отсоединении кабеля.
 PMSensor	PM Sensor	Датчик пыли
 PMSensor	Switch off on schedule	Отключать по времени
 PMSensor	How often to measure	Как часто измерять
@@ -76,6 +74,8 @@ MainScreensPage	Main screens	Главные экраны
 MainScreensPage	First screen	Первый экран
 MainScreensPage	Second screen	Второй экран
 MainScreensPage	Changing screens	Смена экранов
+MainScreensPage	By time	По времени
+MainScreensPage	By clap	По хлопку
 MainScreensPage	On	Вкл.
 MainScreensPage	Off	Выкл.
 MainScreensPage	Default	По умолчанию
@@ -84,13 +84,6 @@ MainScreensPage	Three big rows	Три крупные строки
 MainScreensPage	One big and two small	Крупный и два малых
 MainScreensPage	Six tiles	Шесть плиток
 MainScreensPage	Cards	Карточки
-MainScreensPage	Hourly forecast	Прогноз по часам
-MainScreensPage	Daily forecast	Прогноз по дням
-SecondScreenPage	At the bottom	Что внизу
-SecondScreenPage	Cards	Карточки
-SecondScreenPage	Hourly forecast	Прогноз по часам
-SecondScreenPage	Daily forecast	Прогноз по дням
-SecondScreenPage	Preview	Предварительный просмотр
 SecondScreenPage	On the cards	Что на карточках
 SecondScreenPage	Up to three under the weather, four to six instead of it	До трёх — под погодой, 4–6 — вместо неё
 SecondScreenPage	UV outdoors	УФ на улице
@@ -101,9 +94,66 @@ SecondScreenPage	PM2.5 outdoors	PM2.5 на улице
 SecondScreenPage	Humidity at home	Влажность дома
 SecondScreenPage	Noise	Шум
 MainPage	Firmware update available	Новая прошивка
+MainScreensPage	Weather station	Метеостанция
+FirstScreenPage	Weather station	Метеостанция
+Carousel	Weather station	Метеостанция
+MainScreensPage	Forecast	Прогноз
+SecondScreenPage	Forecast	Прогноз
+Carousel	Forecast	Прогноз
+NightDialPage	Remove	Убрать
+SecondScreenPage	Live weather behind	Живая погода на фоне
+SecondScreenPage	By hours	По часам
+SecondScreenPage	By days	По дням
+SecondScreenPage	Table	Таблицей
+FirstScreenPage	Graph for 12 hours	График за 12 часов
+Station	home temperature	температура дома
+Station	humidity	влажность
+Station	dust PM2.5	пыль PM2.5
+Station	dust PM10	пыль PM10
+Station	noise, dB	шум, дБ
+Station	home	дома
+Station	noise	шум
+Station	outside	на улице
+Station	%1, 12 hours	%1 за 12 ч
+Station	Temp.	Темп.
+Station	Humidity	Влажность
+Station	Noise	Шум
+Station	Mon	ПН
+Station	Tue	ВТ
+Station	Wed	СР
+Station	Thu	ЧТ
+Station	Fri	ПТ
+Station	Sat	СБ
+Station	Sun	ВС
+DayBars	Today	Сегодня
+DayBars	No forecast yet	Прогноза пока нет
+DayBars	Sun	вс
+DayBars	Mon	пн
+DayBars	Tue	вт
+DayBars	Wed	ср
+DayBars	Thu	чт
+DayBars	Fri	пт
+DayBars	Sat	сб
+StationGraph	No history yet	Пока нет истории
+StationGraph	min %1	мин %1
+StationGraph	max %1	макс %1
+StationPage	Weather station	Метеостанция
+StationPage	Temperature	Температура
+StationPage	Humidity	Влажность
+StationPage	Noise	Шум
+StationPage	Graph for 12 hours	График за 12 часов
+StationPage	On the right: one to four, in the order you tap	Справа: от одного до четырёх, по порядку нажатия
 SwapPage	Changing screens	Смена экранов
-SwapPage	Change screens	Менять экраны
+SwapPage	Do not change	Не менять
+SwapPage	By time	По времени
+SwapPage	By clap	По хлопку
 SwapPage	Change to	На что менять
+SwapPage	Sensitivity and test	Чуткость и проверка
+SwapPage	Low	Низкая
+SwapPage	Medium	Средняя
+SwapPage	High	Высокая
+SwapPage	Wake a dark screen	Будить погасший экран
+SwapPage	Two claps change the screen. Sound is not recorded; claps are not heard while the radio or a ring plays.	Экран меняется по ДВУМ хлопкам. Звук не записывается; пока играет радио или звонок, экран по хлопку не меняется.
 SwapPage	Second screen	Второй экран
 SwapPage	Standard saver	Обычная заставка
 SwapPage	Night saver	Ночная заставка
@@ -126,7 +176,6 @@ SwapPage	5 minutes	5 минут
 Clock	Clock	Часы
 FirstScreenPage	Clock	Часы
 FirstScreenPage	Choose up to seven. Tap one on the screen itself to make it big	Выберите не больше семи. Крупное меняется касанием на самом экране
-FirstScreenPage	Preview	Предварительный просмотр
 FirstScreenPage	Tap a place to choose a reading	Нажмите на место, чтобы выбрать показание
 FirstScreenPage	What to show in place %1	Что на месте %1
 FirstScreenPage	in place %1	на месте %1
@@ -146,16 +195,13 @@ SecondLower	None	Нет
 SecondLower	Now	Сейчас
 SecondLower	Today	Сегодня
 SecondLower	No forecast yet	Прогноза пока нет
-ScreenSaverPage	Night clock: dashboard	Ночная панель
-ScreenSaverPage	Night clock: dial	Ночной циферблат
-ScreenSaverPage	Standard saver	Обычная заставка
 NightSaverPage	Night saver	Ночная заставка
 NightSaverPage	Turn on at night	Включать ночью
 NightSaverPage	Show at night	Показывать
 NightSaverPage	Night clock: dashboard	Ночная панель
 NightSaverPage	Night clock: dial	Ночной циферблат
 NightSaverPage	Flip clock	Перекидные часы
-NightSaverPage	Flip clock with readings	Перекидные + цифры
+NightSaverPage	Flip clock with readings	Перекидные с показаниями
 NightSaverPage	What to show at night	Что показывать ночью
 NightSaverPage	Analog clock	Стрелочные часы
 NightSaverPage	Screen off wins: from %1 to %2 the screen is dark ("Off at night").	Выключение экрана главнее: с %1 до %2 экран погашен («Выключать ночью»).
@@ -169,7 +215,7 @@ SaversPage	After %1 min	Через %1 мин
 SaversPage	Off	Выкл.
 NightAnalog	outside	улица
 NightAnalog	PM2.5 out	PM2.5 ул.
-NightDialPage	Night clock: dial	Ночные часы: циферблат
+NightDialPage	Night clock: dial	Ночной циферблат
 NightDialPage	Hands	Стрелки
 NightDialPage	Dauphine	Дофин
 NightDialPage	Thin	Тонкие
@@ -240,6 +286,70 @@ AddonUpdatePage	Add-ons	Доработки
 AddonUpdatePage	Not for your firmware	Не подходит к вашей прошивке
 AddonUpdatePage	The file is damaged or not the author's	Файл повреждён или чужой
 AddonUpdatePage	Put the device on the charger	Поставьте прибор на зарядку
+Carousel	Default	По умолчанию
+Carousel	Large names	Крупные названия
+Carousel	Three big rows	Три крупные строки
+Carousel	One big and two small	Крупный и два малых
+Carousel	Six tiles	Шесть плиток
+Carousel	Cards	Карточки
+Carousel	Rates and quotes	Курсы и котировки
+Carousel	Set up	Настроить
+Carousel	Analog clock	Стрелочные часы
+Carousel	Flip clock with readings	Перекидные часы с показаниями
+Carousel	Flip clock	Перекидные часы
+Carousel	Night clock: dashboard	Ночная панель
+Carousel	Night clock: dial	Ночной циферблат
+SwipePage	Swiping	Листание свайпом
+SwipePage	Swipe up and down	Свайп вверх и вниз
+SwipePage	On a main screen, swipe up or down to see all its looks and pick one	На главном экране проведите вверх или вниз: откроются все его виды, нажмите нужный
+FirstScreenPage	Default	По умолчанию
+FirstScreenPage	Large names	Крупные названия
+FirstScreenPage	Three big rows	Три крупные строки
+FirstScreenPage	One big and two small	Крупный и два малых
+FirstScreenPage	Six tiles	Шесть плиток
+FirstScreenPage	First screen	Первый экран
+SecondScreenPage	Second screen	Второй экран
+MainScreensPage	Swiping	Листание свайпом
+RadioSettingsPage	Radio settings	Настройки радио
+RadioSettingsPage	On and off by three claps	Включать ТРЕМЯ хлопками
+RadioSettingsPage	Next station by two claps	Переключать ДВУМЯ хлопками
+RadioSettingsPage	Sensitivity and test	Чуткость и проверка
+RadioSettingsPage	Low	Низкая
+RadioSettingsPage	Medium	Средняя
+RadioSettingsPage	High	Высокая
+RadioSettingsPage	Three claps turn on the last station while the screen is lit, three more turn it off, also through the music. Two claps while it plays: the next of your favourites; the music itself may sound like two claps and change the station. In the quiet hours claps do not turn it on. Sound is not recorded.	ТРИ хлопка включают последнюю станцию, если экран горит, ещё ТРИ выключают её, даже сквозь музыку. ДВА хлопка, пока играет радио, включают следующую станцию из избранного. Они могут сработать и от самой музыки, тогда станция переключится. В тихие часы хлопки радио не включают. Звук не записывается.
+ClapPage	Clap 2 or 3 times	Хлопните 2 или 3 раза
+ClapPage	Clap three times	Хлопните ТРИ раза
+ClapPage	three claps	ТРИ хлопка
+ClapPage	Sensitivity and test	Чуткость и проверка
+ClapPage	Low (noisy room)	Низкая (шумная комната)
+ClapPage	Medium	Средняя
+ClapPage	High (quiet claps)	Высокая (хлопать тихо)
+ClapPage	Heard!	Услышал!
+ClapPage	Clap twice	Хлопните ДВА раза
+ClapPage	two claps	ДВА хлопка
+ClapPage	listening…	слушаю…
+ClapPage	The radio is playing	Играет радио
+ClapPage	claps are not heard	хлопки не распознаются
+CountdownPage	Timer	Таймер
+CountdownPage	h	ч
+CountdownPage	min	мин
+CountdownPage	%1 min	%1 мин
+CountdownPage	%1 h %2 min	%1 ч %2 мин
+CountdownPage	Cancel	Отмена
+CountdownPage	Start	Старт
+CountdownPage	When it ends	По окончании
+CountdownPage	Radio off	Выключить радио
+CountdownPage	Quick start	Быстрый запуск
+CountdownPage	Recent	Недавние
+CountdownPage	Paused	Пауза
+CountdownPage	Pause	Пауза
+CountdownPage	Resume	Дальше
+CountdownPage	Only switch the radio off	Только выключить радио
+CountdownPage	Ringtone	Звонок
+CountdownDone	Timer for %1	Таймер на %1
+CountdownDone	Repeat	Повторить
+CountdownDone	Stop	Стоп
 RadioPage	Radio	Радио
 RadioPage	Stations	Станции
 RadioPage	Volume	Громкость

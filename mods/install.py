@@ -98,6 +98,7 @@ def install(yes):
     for name, folder in (("libqpmods.so", HERE), ("run.sh", os.path.join(HERE, "device")),
                          ("battery.sh", os.path.join(HERE, "device")), ("radio.sh", os.path.join(HERE, "device")),
                          ("qpmeter", HERE), ("qpbuild", HERE), ("update.sh", os.path.join(HERE, "device")),
+                         ("qpclap", HERE), ("clap.sh", os.path.join(HERE, "device")),
                          ("VERSION", HERE)):
         with open(os.path.join(folder, name), "rb") as f:
             data = f.read()
@@ -115,6 +116,7 @@ def install(yes):
         adb("shell", "pkill -f '^sh /data/mods/battery.sh' 2>/dev/null", check=False)
         adb("shell", "pkill -f '^sh /data/mods/radio.sh' 2>/dev/null", check=False)
         adb("shell", "pkill -f '^sh /data/mods/update.sh' 2>/dev/null", check=False)
+        adb("shell", "pkill -f '^sh /data/mods/clap.sh' 2>/dev/null", check=False)
     # a full restart also for an update: restarting only the program once left a device hung
     reboot_and_wait()
     time.sleep(20)
@@ -123,9 +125,10 @@ def install(yes):
     print("\nГотово. Настройки появились в обычных меню прибора.")
 
 
-# an older helper may not have had the time to undo its "charging off"
-CHARGER_BACK = ('[ "$(i2cget -f -y 0 0x20 0xe4 2>/dev/null)" = 0x20 ] && i2cset -f -y 0 0x20 0xe4 0xa0 && '
-                "i2cset -f -y 0 0x20 0xe6 0x00 && sleep 0.5 && i2cset -f -y 0 0x20 0xe6 0x40; ")
+# what the charge limit helper set in the charger, if it had no time to undo it: as charger_back in run.sh
+CHARGER_BACK = ('ours=; [ "$(i2cget -f -y 0 0x20 0xe9)" = 0x10 ] && i2cset -f -y 0 0x20 0xe9 0xff && ours=1; '
+                'case $(i2cget -f -y 0 0x20 0xe4) in 0x20|0x80) i2cset -f -y 0 0x20 0xe4 0xa0; ours=1 ;; esac; '
+                '[ -z "$ours" ] || { i2cset -f -y 0 0x20 0xe6 0x00; sleep 0.5; i2cset -f -y 0 0x20 0xe6 0x40; }; ')
 
 
 def remove(yes):
@@ -137,8 +140,9 @@ def remove(yes):
         push(restored, WATCHDOG)
     spare = " %s.orig" % WATCHDOG if device_sha(WATCHDOG) in WATCHDOG_SHA256 else ""
     adb("shell", "pkill -f '^sh /data/mods/radio.sh'; pkill -f '^sh /data/mods/update.sh'; "
-        "pkill -f '^sh /data/mods/battery.sh'; sleep 6; " + CHARGER_BACK + "rm -rf /data/mods /data/mods.prev /data/mods.bad /data/mods.new "
-        "/data/etc/mods.ini /tmp/qp_battery /tmp/qp_outdoor.json /tmp/qp_radio* /tmp/qp_update*%s; sync" % spare,
+        "pkill -f '^sh /data/mods/battery.sh'; pkill -f '^sh /data/mods/clap.sh'; sleep 6; " + CHARGER_BACK +
+        "rm -rf /data/mods /data/mods.prev /data/mods.bad /data/mods.new /data/etc/mods.ini /tmp/qp_battery* "
+        "/tmp/qp_outdoor.json /tmp/qp_radio* /tmp/qp_update* /tmp/qp_clap*%s; sync" % spare,
         check=False)
     reboot_and_wait()
     print("\nГотово: прибор работает как с завода.")

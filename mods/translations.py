@@ -71,15 +71,13 @@ add('BatteryPage', {
     'Percent inside icon': 'Процент внутри значка',
     'Show Battery Precentage': 'Показать процент заряда батареи', 'Charge limit': 'Предел заряда',
     'experiment': 'эксперимент',
-    'Charges to 80 %, then runs on the cable. Starts again at 75 %.':
-        'Заряжает до 80 %, дальше работает от кабеля. Снова начинает с 75 %.',
+    'Charges to 80 % and holds it, charges again from 75 %.': 'Заряжает до 80 % и держит, снова заряжает с 75 %.',
     'Factory setting: charges to 100 %, then only tops up.': 'Заводская настройка: заряжает до 100 %, потом только подзаряжает.',
     'The battery lasts longer this way.': 'Так батарея служит дольше.',
     'A battery kept full ages faster.': 'Всегда полная батарея стареет быстрее.',
     'Running on battery': 'Работает от батареи', 'Charging to 80 %': 'Заряжается до 80 %', 'Charging': 'Заряжается',
-    'Charging paused · on cable': 'Зарядка на паузе · от кабеля', 'Charged · on cable': 'Заряжена · от кабеля',
+    'Charged · on cable': 'Заряжена · от кабеля',
     'Not charging · on cable': 'Не заряжается · от кабеля',
-    'Unplugging the cable may cause glitches.': 'Возможны сбои при отсоединении кабеля.',
 })
 add('PMSensor', {
     'PM Sensor': 'Датчик пыли',
@@ -108,22 +106,50 @@ add('AirDataSmallCard', {
 
 add('MainScreensPage', {
     'Main screens': 'Главные экраны', 'First screen': 'Первый экран', 'Second screen': 'Второй экран',
-    'Changing screens': 'Смена экранов', 'On': 'Вкл.', 'Off': 'Выкл.', 'Default': 'По умолчанию',
+    'Changing screens': 'Смена экранов', 'By time': 'По времени', 'By clap': 'По хлопку', 'On': 'Вкл.', 'Off': 'Выкл.',
+    'Default': 'По умолчанию',
     'Large names': 'Крупные названия', 'Three big rows': 'Три крупные строки',
     'One big and two small': 'Крупный и два малых', 'Six tiles': 'Шесть плиток', 'Cards': 'Карточки',
-    'Hourly forecast': 'Прогноз по часам', 'Daily forecast': 'Прогноз по дням',
 })
 add('SecondScreenPage', {
-    'At the bottom': 'Что внизу', 'Cards': 'Карточки', 'Hourly forecast': 'Прогноз по часам',
-    'Daily forecast': 'Прогноз по дням', 'Preview': 'Предварительный просмотр', 'On the cards': 'Что на карточках',
+    'On the cards': 'Что на карточках',
     'Up to three under the weather, four to six instead of it': 'До трёх — под погодой, 4–6 — вместо неё',
     'UV outdoors': 'УФ на улице', 'AQI outdoors': 'AQI на улице', 'Temperature at home': 'Температура дома',
     'Humidity outdoors': 'Влажность на улице', 'PM2.5 outdoors': 'PM2.5 на улице',
     'Humidity at home': 'Влажность дома', 'Noise': 'Шум',
 })
-add('MainPage', {'Firmware update available': 'Новая прошивка'})  # the factory text does not fit its banner
+add('MainPage', {'Firmware update available': 'Новая прошивка'}) # the factory text does not fit its banner
+for page in ('MainScreensPage', 'FirstScreenPage', 'Carousel'):
+    add(page, {'Weather station': 'Метеостанция'})
+for page in ('MainScreensPage', 'SecondScreenPage', 'Carousel'):
+    add(page, {'Forecast': 'Прогноз'})
+add('NightDialPage', {'Remove': 'Убрать'})
+add('SecondScreenPage', {'Live weather behind': 'Живая погода на фоне', 'Forecast': 'Прогноз', 'By hours': 'По часам',
+                         'By days': 'По дням', 'Table': 'Таблицей'})
+add('FirstScreenPage', {'Graph for 12 hours': 'График за 12 часов'})
+add('Station', {
+    'home temperature': 'температура дома', 'humidity': 'влажность', 'dust PM2.5': 'пыль PM2.5', 'dust PM10': 'пыль PM10',
+    'noise, dB': 'шум, дБ', 'home': 'дома', 'noise': 'шум', 'outside': 'на улице', '%1, 12 hours': '%1 за 12 ч',
+    'Temp.': 'Темп.', 'Humidity': 'Влажность', 'Noise': 'Шум', 'Mon': 'ПН', 'Tue': 'ВТ', 'Wed': 'СР', 'Thu': 'ЧТ',
+    'Fri': 'ПТ', 'Sat': 'СБ', 'Sun': 'ВС',
+})
+add('DayBars', {
+    'Today': 'Сегодня', 'No forecast yet': 'Прогноза пока нет', 'Sun': 'вс', 'Mon': 'пн', 'Tue': 'вт', 'Wed': 'ср',
+    'Thu': 'чт', 'Fri': 'пт', 'Sat': 'сб',
+})
+add('StationGraph', {'No history yet': 'Пока нет истории', 'min %1': 'мин %1', 'max %1': 'макс %1'})
+add('StationPage', {
+    'Weather station': 'Метеостанция', 'Temperature': 'Температура', 'Humidity': 'Влажность', 'Noise': 'Шум',
+    'Graph for 12 hours': 'График за 12 часов',
+    'On the right: one to four, in the order you tap': 'Справа: от одного до четырёх, по порядку нажатия',
+})
 add('SwapPage', {
-    'Changing screens': 'Смена экранов', 'Change screens': 'Менять экраны', 'Change to': 'На что менять',
+    'Changing screens': 'Смена экранов', 'Do not change': 'Не менять', 'By time': 'По времени', 'By clap': 'По хлопку',
+    'Change to': 'На что менять',
+    'Sensitivity and test': 'Чуткость и проверка',
+    'Low': 'Низкая', 'Medium': 'Средняя', 'High': 'Высокая', 'Wake a dark screen': 'Будить погасший экран',
+    'Two claps change the screen. Sound is not recorded; claps are not heard while the radio or a ring plays.':
+        'Экран меняется по ДВУМ хлопкам. Звук не записывается; пока играет радио или звонок, экран по хлопку не меняется.',
     'Second screen': 'Второй экран', 'Standard saver': 'Обычная заставка', 'Night saver': 'Ночная заставка',
     'Preview': 'Предварительный просмотр', 'First screen time': 'Время первого экрана',
     'Second screen time': 'Время второго экрана', 'Screen saver time': 'Время заставки',
@@ -139,7 +165,7 @@ add('FirstScreenPage', {
     'Clock': 'Часы',
     'Choose up to seven. Tap one on the screen itself to make it big':
         'Выберите не больше семи. Крупное меняется касанием на самом экране',
-    'Preview': 'Предварительный просмотр', 'Tap a place to choose a reading': 'Нажмите на место, чтобы выбрать показание',
+    'Tap a place to choose a reading': 'Нажмите на место, чтобы выбрать показание',
     'What to show in place %1': 'Что на месте %1', 'in place %1': 'на месте %1',
     'Temperature': 'Температура', 'Humidity': 'Влажность', 'Noise': 'Шум',
 })
@@ -148,14 +174,10 @@ add('SecondLower', {
     'Humid. out': 'Влажн. ул.', 'Humidity outdoors': 'Влажн. на улице', 'PM2.5 out': 'PM2.5 ул.',
     'PM2.5 outdoors': 'PM2.5 на улице', 'No-Driving': 'Нельзя ехать', 'None': 'Нет', 'Now': 'Сейчас', 'Today': 'Сегодня', 'No forecast yet': 'Прогноза пока нет',
 })
-add('ScreenSaverPage', {
-    'Night clock: dashboard': 'Ночная панель', 'Night clock: dial': 'Ночной циферблат',
-    'Standard saver': 'Обычная заставка',
-})
 add('NightSaverPage', {
     'Night saver': 'Ночная заставка', 'Turn on at night': 'Включать ночью', 'Show at night': 'Показывать',
     'Night clock: dashboard': 'Ночная панель', 'Night clock: dial': 'Ночной циферблат',
-    'Flip clock': 'Перекидные часы', 'Flip clock with readings': 'Перекидные + цифры',
+    'Flip clock': 'Перекидные часы', 'Flip clock with readings': 'Перекидные с показаниями',
     'What to show at night': 'Что показывать ночью',
     'Analog clock': 'Стрелочные часы',
     'Screen off wins: from %1 to %2 the screen is dark (\"Off at night\").':
@@ -169,7 +191,7 @@ add('SaversPage', {
 })
 add('NightAnalog', {'outside': 'улица', 'PM2.5 out': 'PM2.5 ул.'})
 add('NightDialPage', {
-    'Night clock: dial': 'Ночные часы: циферблат', 'Hands': 'Стрелки', 'Dauphine': 'Дофин', 'Thin': 'Тонкие',
+    'Night clock: dial': 'Ночной циферблат', 'Hands': 'Стрелки', 'Dauphine': 'Дофин', 'Thin': 'Тонкие',
     'Skeleton': 'Скелет', 'Capsules': 'Капсулы', 'What to show': 'Что показывать', 'Empty': 'Пусто', 'Date': 'Дата',
     'Temperature': 'Температура', 'Humidity': 'Влажность', 'Noise': 'Шум', 'Outdoor temperature': 'Температура на улице',
     'AQI outdoors': 'AQI на улице', 'Humidity outdoors': 'Влажность на улице', 'PM2.5 outdoors': 'PM2.5 на улице',
@@ -233,6 +255,40 @@ add('AddonUpdatePage', {
     "The file is damaged or not the author's": 'Файл повреждён или чужой',
     'Put the device on the charger': 'Поставьте прибор на зарядку',
 })
+VIEWS = {'Default': 'По умолчанию', 'Large names': 'Крупные названия', 'Three big rows': 'Три крупные строки',
+         'One big and two small': 'Крупный и два малых', 'Six tiles': 'Шесть плиток'}
+add('Carousel', dict(VIEWS, **{'Cards': 'Карточки', 'Rates and quotes': 'Курсы и котировки',
+                              'Set up': 'Настроить'}))
+add('Carousel', {'Analog clock': 'Стрелочные часы', 'Flip clock with readings': 'Перекидные часы с показаниями',
+                 'Flip clock': 'Перекидные часы', 'Night clock: dashboard': 'Ночная панель',
+                 'Night clock: dial': 'Ночной циферблат'})
+add('SwipePage', {'Swiping': 'Листание свайпом', 'Swipe up and down': 'Свайп вверх и вниз',
+                  'On a main screen, swipe up or down to see all its looks and pick one':
+                      'На главном экране проведите вверх или вниз: откроются все его виды, нажмите нужный'})
+add('FirstScreenPage', dict(VIEWS, **{'First screen': 'Первый экран'}))
+add('SecondScreenPage', {'Second screen': 'Второй экран'})
+add('MainScreensPage', {'Swiping': 'Листание свайпом'})
+add('RadioSettingsPage', {
+    'Radio settings': 'Настройки радио', 'On and off by three claps': 'Включать ТРЕМЯ хлопками',
+    'Next station by two claps': 'Переключать ДВУМЯ хлопками',
+    'Sensitivity and test': 'Чуткость и проверка', 'Low': 'Низкая', 'Medium': 'Средняя', 'High': 'Высокая',
+    'Three claps turn on the last station while the screen is lit, three more turn it off, also through the music. Two claps while it plays: the next of your favourites; the music itself may sound like two claps and change the station. In the quiet hours claps do not turn it on. Sound is not recorded.':
+        'ТРИ хлопка включают последнюю станцию, если экран горит, ещё ТРИ выключают её, даже сквозь музыку. ДВА хлопка, пока играет радио, включают следующую станцию из избранного. Они могут сработать и от самой музыки, тогда станция переключится. В тихие часы хлопки радио не включают. Звук не записывается.',
+})
+add('ClapPage', {
+    'Clap 2 or 3 times': 'Хлопните 2 или 3 раза', 'Clap three times': 'Хлопните ТРИ раза', 'three claps': 'ТРИ хлопка',
+    'Sensitivity and test': 'Чуткость и проверка', 'Low (noisy room)': 'Низкая (шумная комната)',
+    'Medium': 'Средняя', 'High (quiet claps)': 'Высокая (хлопать тихо)', 'Heard!': 'Услышал!',
+    'Clap twice': 'Хлопните ДВА раза', 'two claps': 'ДВА хлопка', 'listening…': 'слушаю…',
+    'The radio is playing': 'Играет радио', 'claps are not heard': 'хлопки не распознаются',
+})
+add('CountdownPage', {
+    'Timer': 'Таймер', 'h': 'ч', 'min': 'мин', '%1 min': '%1 мин', '%1 h %2 min': '%1 ч %2 мин', 'Cancel': 'Отмена',
+    'Start': 'Старт', 'When it ends': 'По окончании', 'Radio off': 'Выключить радио', 'Quick start': 'Быстрый запуск',
+    'Recent': 'Недавние', 'Paused': 'Пауза', 'Pause': 'Пауза', 'Resume': 'Дальше',
+    'Only switch the radio off': 'Только выключить радио', 'Ringtone': 'Звонок',
+})
+add('CountdownDone', {'Timer for %1': 'Таймер на %1', 'Repeat': 'Повторить', 'Stop': 'Стоп'})
 add('RadioPage', {
     'Radio': 'Радио', 'Stations': 'Станции', 'Volume': 'Громкость',
     'Favourites': 'Избранное', 'All': 'Все', 'Local': 'Местные', 'Filter': 'Фильтр', 'Genre': 'Жанр', 'First': 'Сначала',

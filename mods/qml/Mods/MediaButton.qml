@@ -1,7 +1,7 @@
 import QtQuick 2.14
 
-// A round button of the radio with its drawing: "play", "pause", "prev", "next", "radio", "back", "list"
-// or "volume".
+// A round button with its drawing: "play", "pause", "prev", "next", "radio", "back", "list", "volume",
+// "gear" or "timer".
 Item {
     id: control
     property string icon: "play"
@@ -58,6 +58,20 @@ Item {
                     c.fillRect(38, y - 4, 9, 9)
                     c.fillRect(57, y - 4, 36, 9)
                 }
+            } else if (control.icon === "gear") {
+                c.beginPath()
+                for (var t = 0; t < 8; t++) { // a tooth, and the way to the next one
+                    var a = t * Math.PI / 4
+                    c.arc(65, 65, 33, a - 0.17, a + 0.17)
+                    c.arc(65, 65, 25, a + 0.27, a + Math.PI / 4 - 0.27)
+                }
+                c.closePath()
+                c.lineWidth = 7
+                c.lineJoin = "round"
+                c.stroke()
+                c.beginPath()
+                c.arc(65, 65, 9, 0, 2 * Math.PI)
+                c.stroke()
             } else if (control.icon === "volume") {
                 corners([34, 54, 50, 54, 68, 38, 68, 92, 50, 76, 34, 76])
                 c.lineWidth = 6
@@ -67,7 +81,7 @@ Item {
                 c.beginPath()
                 c.arc(70, 65, 29, -0.9, 0.9)
                 c.stroke()
-            } else { // "radio": a dot with waves to both sides
+            } else if (control.icon === "radio") { // a dot with waves to both sides
                 c.lineWidth = 6
                 c.lineCap = "round"
                 c.beginPath()
@@ -84,6 +98,11 @@ Item {
                 }
             }
         }
+    }
+    CountdownSign {
+        anchors.centerIn: parent
+        visible: control.icon === "timer"
+        ink: control.bright ? "#000000" : "#FFFFFF"
     }
     onIconChanged: art.requestPaint()
     onBrightChanged: art.requestPaint()

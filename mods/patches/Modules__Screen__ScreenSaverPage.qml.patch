@@ -2,61 +2,50 @@ file Modules/Screen/ScreenSaverPage.qml
 sha256 c0825d5a7bd285c01d7a4523f2da5a4a80481122f703aab81da8d7dc1d1ec743
 @ 6 0
 +import "qrc:/Mods"
-+import "qrc:/Mods/common.js" as Common
 @ 9 0
 +    property bool night: false // opened from "Night saver": the choice is for the night, no "Start"
-@ 17 1
-+            anchors.bottomMargin: control.night ? 12 : 24
-+            spacing: control.night ? 6 : 20
-@ 19 0
-+                visible: !control.night
-@ 39 0
-+                visible: !control.night
-@ 44 0
-+                clip: true
-+                plainValues: [101]
-@ 57 0
-+                    ListElement {
-+                        text: qsTr("Night clock: dashboard")
-+                        value: 101
-+                    }
-+                    ListElement {
-+                        text: qsTr("Night clock: dial")
-+                        value: 102
-+                    }
-@ 58 2
-+                currentValue: control.night ? mods.nightSaver : mods.ownSaver ? 100 + mods.ownSaver : screenManager.screenSaver
-+                onCurrentValueChanged: {
-+                    if (control.night) {
-+                        mods.nightSaver = currentValue
-+                        return
-+                    }
-+                    if (currentValue > 100) {
-+                        mods.ownSaver = currentValue - 100
-+                    } else {
-+                        mods.ownSaver = 0
-+                        screenManager.screenSaver = currentValue
-+                    }
-+                }
-@ 61 0
-+                    if (control.night)
-+                        mods.nightSaver = value
-+                    if (value > 100) {
-+                        if (value === 102)
-+                            control.mainStackView.push(nightDialPage)
-+                        return
-+                    }
-+                    if (control.night) {
-+                        control.mainStackView.push(value === Screen.AnalogClockCustomSaver ? analogClockCustom : selectReadings)
-+                        return
-+                    }
-@ 75 1
-+                onClicked: {
-+                    saverPreview.on = true
-+                    saverPreview.night = control.night
-+                    screenManager.previewScreenSaver()
-+                }
-@ 77 1
+@ 13 23
++        // the savers as live cards: a swipe goes through them, a tap takes one
++        Item {
++            width: 720
++            height: control.night ? parent.height : 500
++            clip: true
++            Carousel {
++                embedded: true
++                full: control.night ? 380 : 340
++                buttonY: control.night ? 446 : 400
++                Component.onCompleted: show(control.night ? "night" : "saver")
++                onSetup: {
++                    if (kind === 102)
++                        control.mainStackView.push(nightDialPage)
++                    else
++                        control.mainStackView.push(kind === Screen.AnalogClockCustomSaver ? analogClockCustom
++                                                                                          : selectReadings)
+@ 38 30
++        }
++        QOptionItem {
++            visible: !control.night
++            x: 30
++            y: 510
++            width: 660
++            name: qsTr("Start After")
++            onClicked: control.mainStackView.push(startAfterPage)
++            childText: {
++                switch (screenManager.screenSaverInterval) {
++                case Screen.OneMimuteInterval:
++                    return qsTr("1 minute");
++                case Screen.FiveMinutesInterval:
++                    return qsTr("5 minutes");
++                case Screen.TenMinutesInterval:
++                    return qsTr("10 minutes");
++                case Screen.FifteenMinutesInterval:
++                    return qsTr("15 minutes");
++                case Screen.ThirtyMinutesInterval:
++                    return qsTr("30 minutes");
++                case Screen.NeverInterval:
++                    return qsTr("Never");
+@ 70 8
+@ 79 1
 @ 155 0
 +        id: nightDialPage
 +        NightDialPage {

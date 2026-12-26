@@ -182,6 +182,28 @@ QPage {
             icon: "back"
             onClicked: control.exited()
         }
+        MediaButton {
+            x: 720 - 24 - width
+            y: 24
+            size: 68
+            icon: "gear"
+            onClicked: control.mainStackView.push(settingsPage)
+        }
+    }
+
+    Component {
+        id: settingsPage
+        RadioSettingsPage {
+            onExited: control.mainStackView.pop()
+            onTest: control.mainStackView.push(ear)
+        }
+    }
+    Component {
+        id: ear
+        ClapPage {
+            times: mods.clapRadio && mods.clapNext ? 0 : mods.clapRadio ? 3 : 2
+            onExited: control.mainStackView.pop()
+        }
     }
 
     Component {

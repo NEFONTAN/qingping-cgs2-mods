@@ -11,6 +11,7 @@ OUT=/tmp/qp_radio.out
 CMD=/tmp/qp_radio.cmd
 PCM=/tmp/qp_radio.pcm
 LEVELS=/tmp/qp_radio_levels
+RING=/tmp/qp_radio.ring # what is being played, for the ear that listens for claps through it
 WANT=/tmp/qp_radio.want
 LIST=/tmp/qp_radio_list
 METER=${0%/*}/qpmeter
@@ -38,7 +39,7 @@ stop() {
     wait $pid 2>/dev/null
     pid=
     exec 3>&-
-    rm -f $LEVELS
+    rm -f $LEVELS $RING
 }
 start() {
     rm -f $CMD $PCM
@@ -46,7 +47,7 @@ start() {
     exec 3<>$CMD
     : > $OUT
     chmod +x $METER # at every boot the firmware takes this right from everything in /data
-    ($METER $LEVELS <$PCM | $APLAY) >/dev/null 2>&1 &
+    ($METER $LEVELS $RING <$PCM | $APLAY) >/dev/null 2>&1 &
     mpg123 -R --remote-err -s -r 48000 --stereo <&3 >$PCM 2>$OUT &
     pid=$!
     echo SILENCE >&3 # no line for every frame
@@ -140,7 +141,15 @@ fetch() {
 }
 
 trap 'stop; exit 0' INT TERM HUP
+# a second of waiting for a line that never comes: "sleep" is a program to be started, every second of the day
+TICK=/tmp/qp_radio.tick
+rm -f $TICK
+mkfifo $TICK && exec 4<>$TICK || TICK=
+second() { if [ -n "$TICK" ]; then read -r -t 1 _ <&4; else sleep 1; fi; }
 say off
+# the clap listener is started from here: the launcher of a device set up earlier does not know of it
+CLAP=${0%/*}/clap.sh
+[ -f $CLAP ] && ! pgrep -f "^sh $CLAP" >/dev/null && setsid sh $CLAP analyze_noise.sh </dev/null >/dev/null 2>&1 &
 beat=0
 turn=0
 fetcher=
@@ -191,6 +200,6 @@ while true; do
         sleep 0.2
         quick=$((quick - 1))
     else
-        sleep 1
+        second
     fi
 done

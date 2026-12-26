@@ -18,8 +18,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODS = os.path.join(HERE, "..", "mods")
 PUBLIC = os.path.join(HERE, "..", "native", "release_key.hex")
 # what an update brings; run.sh is not among them: the launcher changes only by an install from a computer
-FILES = ["qpbuild", "libqpmods.so", "qpmeter", "translations.tsv",
-         "device/battery.sh", "device/radio.sh", "device/update.sh"]
+FILES = ["qpbuild", "libqpmods.so", "qpmeter", "qpclap", "translations.tsv",
+         "device/battery.sh", "device/radio.sh", "device/update.sh", "device/clap.sh"]
 FOLDERS = ["patches", "qml/Mods"]
 DIGEST_INFO = bytes.fromhex("3031300d060960864801650304020105000420")  # SHA-256, PKCS#1 v1.5
 

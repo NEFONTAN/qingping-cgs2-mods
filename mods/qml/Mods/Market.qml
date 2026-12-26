@@ -25,11 +25,17 @@ QtObject {
                 return list[i][1]
         return id
     }
+    property bool preview: false // a gallery of the second screen is open
+    onPreviewChanged: if (preview) refresh()
     // what the second screen shows now
     function wanted() {
-        if (!mods.marketOn || (mods.secondLower !== 0 && mods.secondLower !== 3))
+        if (!mods.marketOn || (!preview && mods.secondLower !== 0 && mods.secondLower !== 3))
             return []
         var chosen = (mods.secondLower === 3 ? mods.marketCards : mods.secondCards).split(",")
+        if (preview) // the carousel shows both kinds of cards
+            chosen = mods.marketCards.split(",").concat(mods.secondCards.split(",")).filter(function (id, i, all) {
+                return all.indexOf(id) === i
+            })
         return chosen.filter(has)
     }
 

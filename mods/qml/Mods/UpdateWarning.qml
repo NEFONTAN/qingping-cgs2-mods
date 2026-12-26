@@ -43,7 +43,13 @@ QChildPage {
             radius: 24
             opacity: 0.55
             text: qsTr("Update anyway")
-            onClicked: page.updateAnyway()
+            onClicked: {
+                // the charge limit goes first: the new firmware would have nobody to end its pause
+                var request = new XMLHttpRequest()
+                request.open("PUT", "file:///tmp/qp_battery.free")
+                request.send("1\n")
+                page.updateAnyway()
+            }
         }
     }
 }
