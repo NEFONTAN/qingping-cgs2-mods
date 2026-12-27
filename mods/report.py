@@ -1,7 +1,7 @@
 """Отчёт о прошивке прибора: чем она отличается от той, для которой сделаны доработки. На прибор ничего не пишет.
 
-Запуск: check.bat (или python mods/install.py --report). Читаются только файлы прошивки, ничего из /data,
-где лежат настройки и пароли.
+Запуск: check.bat (или python mods/install.py --report). Читаются только файлы прошивки: настройки, пароли и ключи
+не берутся.
 """
 import bisect
 import hashlib
@@ -17,12 +17,15 @@ import screens
 HERE = os.path.dirname(os.path.abspath(__file__))
 MANIFEST = os.path.join(HERE, "firmware.json")
 PROGRAM_FOLDERS = ("/qingping/bin", "/oem/bin")
+PROGRAMS = ("QingSnow2App", "SnowApp")  # the CGS2's and the CGS1's
 
 
 class Program:
     """An aarch64 ELF file: named functions, import stubs and Qt resources."""
 
     def __init__(self, blob):
+        if blob[:5] != b"\x7fELF\x02" or blob[18:20] != b"\xb7\x00":
+            raise ValueError("это не 64-битная программа ARM")
         self.blob = blob
         phoff = struct.unpack_from("<Q", blob, 32)[0]
         phsize, phcount = struct.unpack_from("<HH", blob, 54)
@@ -199,6 +202,46 @@ def shell(command):
     return device.adb("shell", command, check=False)
 
 
+def about(path):
+    """What another device is made of: the system, the processor, the screen, the chips. No serial numbers, no addresses."""
+    folders = list(PROGRAM_FOLDERS) + ([os.path.dirname(path)] if path else [])
+    return shell(
+        "cat /oem/etc/os-release /etc/os-release 2>/dev/null; uname -rm; ls -l %s 2>/dev/null; "
+        "ls /usr/lib/libQt5* /usr/lib/ld-* /lib/ld-* 2>/dev/null; "
+        "echo; grep -i -E '^(hardware|model name|features|cpu part)' /proc/cpuinfo | sort -u; grep MemTotal /proc/meminfo; "
+        "for f in /sys/class/graphics/fb0/virtual_size /sys/class/drm/*/modes; do [ -f $f ] && echo \"$f $(head -n 1 $f)\"; done; "
+        "grep Name /proc/bus/input/devices; cat /proc/asound/cards; ls /sys/class/backlight /sys/class/power_supply; "
+        "for d in /sys/bus/i2c/devices/*; do echo \"$d $(cat $d/name 2>/dev/null)\"; done; df -h / /oem /data 2>/dev/null"
+        % " ".join(dict.fromkeys(folders)))
+
+
+PRIVATE = re.compile(r"\.(log|key|pem|crt|cer|p12|conf|ini|cfg|db|sqlite3?|bak)$|passw|token|secret|wpa_|serial", re.I)
+MOST = 60 << 20  # bytes of factory files taken
+
+
+def factory_files(path):
+    """path -> bytes: the factory's program folder, fonts, sounds and start scripts, enough to run its screens on a
+    computer. Settings, keys and logs are left out by name, and any file with this device's own address or number in it."""
+    top = os.path.dirname(os.path.dirname(path))
+    folders = [top + sub for sub in ("/bin", "/fonts", "/resources", "/data/resources", "/etc/init.d")] + ["/etc/init.d", "/usr/lib/fonts"]
+    listed = shell("find %s -type f -exec ls -ln {} + 2>/dev/null" % " ".join(folders))
+    chosen, total = {}, 0
+    for line in listed.splitlines():
+        found = re.match(r"\S+\s+\d+\s+\d+\s+\d+\s+(\d+)\s.*?(/.*)$", line)
+        if found and found[2] != path and not PRIVATE.search(found[2]) and total + int(found[1]) <= MOST:
+            total += int(found[1])
+            chosen.setdefault(os.path.dirname(found[2]), []).append(os.path.basename(found[2]))
+    own = [word.encode() for word in shell("cat /sys/class/net/wlan0/address; sed -n 's/^Serial.*: *//p' /proc/cpuinfo").split()
+           if len(word) >= 8 and word.strip("0:")]
+    own += [word.replace(b":", b"") for word in own if b":" in word]
+    files = {}
+    for folder, names in sorted(chosen.items()):
+        for name, data in device.read_folder(folder, names).items():
+            if not any(word in data.lower() for word in own):
+                files[folder + "/" + name] = data
+    return files
+
+
 def firmware_version():
     release = shell("cat /oem/etc/os-release /etc/os-release 2>/dev/null")
     found = re.search(r"CLEARGRASS_VERSION=\"?([^\s\"]+)", release)
@@ -208,8 +251,9 @@ def firmware_version():
 def find_program(usual):
     """Where this firmware keeps its main program: the running one, the usual place, a file of that name,
     or else the largest program file in its folders."""
-    listed = shell("for p in $(pidof QingSnow2App); do readlink /proc/$p/exe; done; ls %s 2>/dev/null; "
-                   "find %s -maxdepth 2 -type f -name 'QingSnow2App*' 2>/dev/null" % (usual, " ".join(PROGRAM_FOLDERS)))
+    listed = shell("for p in $(pidof %s); do readlink /proc/$p/exe; done; ls %s 2>/dev/null; find %s -maxdepth 2 -type f %s "
+                   "2>/dev/null" % (" ".join(PROGRAMS), usual, " ".join(PROGRAM_FOLDERS),
+                                    "\\( " + " -o ".join("-name '%s*'" % name for name in PROGRAMS) + " \\)"))
     for line in listed.splitlines():
         if line.startswith("/") and not line.endswith("(deleted)"):
             return line.strip()
@@ -221,9 +265,10 @@ def find_program(usual):
 
 def launch_scripts(usual, program):
     """The firmware's scripts that start the program, the usual watchdog first."""
-    name = os.path.basename(program) if program else "QingSnow2App"
+    name = os.path.basename(program) if program else PROGRAMS[0]
+    folders = list(PROGRAM_FOLDERS) + ([os.path.dirname(program)] if program else [])
     listed = shell("for f in %s %s /etc/init.d/*; do [ -f \"$f\" ] && [ ! -L \"$f\" ] && grep -q '%s' \"$f\" "
-                   "&& echo \"$f $(readlink -f \"$f\")\"; done" % (usual, " ".join(folder + "/*.sh" for folder in PROGRAM_FOLDERS), name))
+                   "&& echo \"$f $(readlink -f \"$f\")\"; done" % (usual, " ".join(folder + "/*.sh" for folder in folders), name))
     found, seen = [], set()
     for line in listed.splitlines():
         path, _, real = line.strip().partition(" ")
@@ -278,7 +323,7 @@ def run():
         try:
             body, same = compare(app, known)
         except Exception as error:  # an unfamiliar program: say what failed instead of stopping
-            body = ["не удалось разобрать программу: %r" % error]
+            body = ["сравнить не удалось, программа устроена иначе: %s" % error]
         lines += [""] + body
     lines.append("")
     if app is None:
@@ -294,9 +339,7 @@ def run():
         lines.append("ИТОГ: есть отличия, доработки на эту прошивку пока не ставятся.")
     text = "\n".join(lines) + "\n"
 
-    system = shell("cat /oem/etc/os-release /etc/os-release 2>/dev/null; uname -rm; ls -l %s 2>/dev/null; "
-                   "ls /usr/lib/libQt5Core* 2>/dev/null; cat /sys/bus/i2c/devices/0-0020/name 2>/dev/null; "
-                   "ls /sys/class/power_supply" % " ".join(PROGRAM_FOLDERS))
+    system = about(path)
     target = os.path.join(device.ROOT, "report-cgs2_%s.zip" % re.sub(r"[^0-9A-Za-z._-]", "_", version or "unknown"))
     parts = ["отчёт", "сведения о системе"] + (["файлы запуска"] if scripts else [])
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
@@ -305,8 +348,12 @@ def run():
         for script, data in scripts.items():
             archive.writestr(script.lstrip("/"), data)
         if app is not None and not supported:
-            archive.writestr(os.path.basename(path), app)
-            parts.append("программа прибора")
+            archive.writestr("files" + path, app)
+            print("Прошивка незнакомая, забираю заводские файлы: экраны, шрифты, звуки. Это около минуты...")
+            extra = factory_files(path)
+            for name, data in extra.items():
+                archive.writestr("files" + name, data)
+            parts.append("программа прибора и ещё %d заводских файлов" % len(extra))
     print(text)
     print("На приборе ничего не менялось. Готов файл " + target)
     print("В нём %s; паролей, настроек и адреса прибора в нём нет." % ", ".join(parts))

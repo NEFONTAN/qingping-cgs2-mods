@@ -14,8 +14,9 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLATFORM_TOOLS = "https://dl.google.com/android/repository/platform-tools-latest-%s.zip"
-# prints "qingping" on a Qingping monitor, whichever firmware it runs and wherever that keeps its program
-IS_QINGPING = ("{ grep -qs CLEARGRASS /oem/etc/os-release || pidof QingSnow2App || [ -d /qingping ]; } "
+# prints "qingping" on a Qingping monitor, whichever model and firmware it is and wherever that keeps its program:
+# the program is QingSnow2App on the CGS2 and SnowApp on the CGS1
+IS_QINGPING = ("{ grep -qs CLEARGRASS /oem/etc/os-release /etc/os-release || pidof QingSnow2App SnowApp || [ -d /qingping ]; } "
                ">/dev/null 2>&1 && echo qingping")
 ADB = None
 SERIAL = None
@@ -161,6 +162,19 @@ def read_device(path):
             return None
         with open(local, "rb") as f:
             return f.read()
+
+
+def read_folder(folder, names):
+    """name -> bytes of these files of one folder, those that can be read."""
+    with tempfile.TemporaryDirectory() as local:
+        for i in range(0, len(names), 100):
+            run("-s", SERIAL, "pull", *["%s/%s" % (folder, name) for name in names[i:i + 100]], local)
+        found = {}
+        for name in names:
+            if os.path.isfile(os.path.join(local, name)):
+                with open(os.path.join(local, name), "rb") as f:
+                    found[name] = f.read()
+        return found
 
 
 def push(data, path):
