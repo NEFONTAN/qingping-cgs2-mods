@@ -59,8 +59,12 @@ sync
 ) </dev/null >/dev/null 2>&1 &
 
 # the charge limit helper writes to the charger chip: only on the firmware it was made for
-size=$(wc -c < $APP)
-if [ "$size" -ne 5852584 ] && [ "$size" -ne 5995864 ]; then
+# and only with the screens made for it (their mark), or there would be no page to turn the limit off
+case "$(wc -c < $APP | tr -d ' ') $(dd if=$M/screens.bin bs=4 count=1 2>/dev/null)" in
+'5852584 QPM1'|'5995864 QPM2') mine=1 ;;
+*) mine= ;;
+esac
+if [ -z "$mine" ]; then
     charger_back
 elif ! pgrep -f "^sh $M/battery.sh" >/dev/null; then
     setsid sh $M/battery.sh </dev/null >/dev/null 2>&1 &

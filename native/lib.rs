@@ -13,7 +13,8 @@ fn panic(_: &core::panic::PanicInfo) -> ! {
 #[no_mangle]
 pub extern "C" fn rust_eh_personality() {}
 
-const APP_PATH: &[u8] = b"/oem/bin/QingSnow2App";
+// where the running program is: /qingping is a link to /oem on some devices and a folder of its own on others (0181)
+const APP_PATHS: [&[u8]; 2] = [b"/oem/bin/QingSnow2App", b"/qingping/bin/QingSnow2App"];
 const APP_SIZE: isize = 5_852_584; // 0182 and 0175: one program file
 const APP_SIZE_0181: isize = 5_995_864;
 const PACK: &[u8] = b"/data/mods/screens.bin\0";
@@ -636,7 +637,7 @@ unsafe fn right_program() -> bool {
         0,
     );
     let size = file_size(b"/proc/self/exe\0");
-    if n < 0 || &link[..n as usize] != APP_PATH || (size != APP_SIZE && size != APP_SIZE_0181) {
+    if n < 0 || !APP_PATHS.iter().any(|&path| &link[..n as usize] == path) || (size != APP_SIZE && size != APP_SIZE_0181) {
         return false; // a child process (shell etc.) or another firmware
     }
     OTHER_BUILD = size == APP_SIZE_0181;
