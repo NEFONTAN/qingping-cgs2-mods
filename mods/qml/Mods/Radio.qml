@@ -85,8 +85,12 @@ Item {
     }
     // three claps. A loud radio in the night because of a noise is worse than no radio
     function clapped() {
-        var d = new Date()
-        if (playing || !(mods.quietEnabled && Common.inside(d.getHours() * 60 + d.getMinutes(), mods.quietFrom, mods.quietTo)))
+        var d = new Date(), now = d.getHours() * 60 + d.getMinutes()
+        // 0181 has a quiet period of its own, and there the screens set that one
+        var period = typeof overLimitManager !== "undefined" ? overLimitManager.noSoundTimer : undefined
+        var quiet = period !== undefined ? period.enabled && Common.inside(now, period.startMinutes, period.endMinutes)
+                                         : mods.quietEnabled && Common.inside(now, mods.quietFrom, mods.quietTo)
+        if (playing || !quiet)
             toggle()
     }
     function select(station) {

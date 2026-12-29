@@ -10,6 +10,10 @@ use std::process::exit;
 /// Qt resource tables inside QingSnow2App 4.5.6_0182 and _0175: file offsets of (tree, names, data), version
 const BUNDLES: [(usize, usize, usize, u16); 2] =
     [(0x228910, 0x22A254, 0x22C65E, 3), (0x3A9BC1, 0x3A9AF1, 0x3A9C87, 3)];
+/// 4.5.6_0181 is another build: its program's size and tables
+const SIZE_0181: usize = 5_995_864;
+const BUNDLES_0181: [(usize, usize, usize, u16); 2] =
+    [(0x22F768, 0x2310AC, 0x2334B6, 3), (0x3B6248, 0x3B6144, 0x3B633A, 3)];
 const DIRECTORY: u16 = 0x02;
 const COMPRESSED: u16 = 0x01;
 
@@ -355,13 +359,14 @@ fn entries(folder: &str) -> Vec<String> {
 }
 
 /// a patch: "file <path>", "sha256 <of the factory file>", then "@ <first line> <lines removed>" and "+" lines
-fn patched(app: &[u8], files: &HashMap<String, (u16, usize)>, patch: &str) -> (String, Vec<u8>) {
+/// None: the patch is for this screen as another firmware has it
+fn patched(app: &[u8], files: &HashMap<String, (u16, usize)>, patch: &str) -> Option<(String, Vec<u8>)> {
     let lines: Vec<&str> = patch.split('\n').collect();
     let target = lines[0].get(5..).unwrap_or_else(|| fail("bad patch"));
     let digest = lines.get(1).and_then(|l| l.get(7..)).unwrap_or_else(|| fail("bad patch"));
     let original = content(app, files, target);
     if sha256(&original) != digest {
-        fail(&format!("{target} differs from the expected firmware, nothing done"));
+        return None;
     }
     let mut hunks: Vec<(usize, usize, Vec<String>)> = Vec::new();
     for line in &lines[2..] {
@@ -380,7 +385,7 @@ fn patched(app: &[u8], files: &HashMap<String, (u16, usize)>, patch: &str) -> (S
         let end = (start + count).min(out.len());
         out.splice(start..end, new);
     }
-    (target.to_string(), out.join("\n").into_bytes())
+    Some((target.to_string(), out.join("\n").into_bytes()))
 }
 
 // ---------------------------------------------------------------- Russian texts (.qm)
@@ -608,14 +613,24 @@ fn main() {
         fail("this is not the program");
     }
     let mut factory = HashMap::new();
-    for bundle in BUNDLES {
+    for bundle in if app.len() == SIZE_0181 { BUNDLES_0181 } else { BUNDLES } {
         walk(&app, bundle, 0, "", &mut factory);
     }
 
     let mut ours: Vec<(String, Vec<u8>)> = Vec::new();
+    // a screen that differs between firmwares has a patch for each: every screen needs one made for this program's
+    let mut screens: BTreeMap<String, bool> = BTreeMap::new();
     for entry in entries(&format!("{addon}/patches")) {
         let patch = text(read(&format!("{addon}/patches/{entry}")), &entry);
-        ours.push(patched(&app, &factory, &patch));
+        let target = patch.split('\n').next().and_then(|l| l.get(5..)).unwrap_or_else(|| fail("bad patch"));
+        let fits = screens.entry(target.to_string()).or_insert(false);
+        if let Some(screen) = patched(&app, &factory, &patch) {
+            *fits = true;
+            ours.push(screen);
+        }
+    }
+    if let Some((target, _)) = screens.iter().find(|(_, fits)| !**fits) {
+        fail(&format!("{target} differs from the expected firmware, nothing done"));
     }
     for entry in entries(&format!("{addon}/qml/Mods")) {
         let screen = text(read(&format!("{addon}/qml/Mods/{entry}")), &entry).replace("\r\n", "\n");
@@ -630,7 +645,8 @@ fn main() {
         insert(&mut root, &path.split('/').collect::<Vec<_>>(), data);
     }
     let (tree, names, data) = rcc(&Node::Folder(root), modified);
-    let mut pack = b"QPM1".to_vec();
+    // a pack fits only the build it was made from: 0181 has its own mark
+    let mut pack = if app.len() == SIZE_0181 { b"QPM2" } else { b"QPM1" }.to_vec();
     for part in [&tree, &names, &data] {
         pack.extend_from_slice(&(part.len() as u32).to_le_bytes());
     }

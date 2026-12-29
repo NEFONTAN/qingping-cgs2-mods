@@ -165,7 +165,7 @@ def compare(app, known):
     lines = ["таблицы экранов: %s" % " ".join("%x,%x,%x,%d" % b for b in program.bundles())]
 
     folder = os.path.join(HERE, "patches")
-    ours = [screens.read_patch(os.path.join(folder, entry))[0] for entry in sorted(os.listdir(folder))]
+    ours = sorted({screens.read_patch(os.path.join(folder, entry))[0] for entry in os.listdir(folder)})
     ours.append("LANG_RU.qm")
     differ = [p for p in ours if p not in files or digest(files[p]) != known["files"].get(p)]
     lines.append("")
@@ -302,7 +302,7 @@ def run():
     print("Прошивка прибора: %s. Ищу программу и сравниваю, это около минуты..." % (version or "не определена"))
     path = find_program(known["program"])
     app = device.read_device(path) if path else None
-    supported = app is not None and hashlib.sha256(app).hexdigest() == known["sha256"]
+    supported = app is not None and hashlib.sha256(app).hexdigest() in (known["sha256"], *known.get("also", []))
     lines = ["Отчёт о прошивке для доработок CGS2", "прошивка прибора: " + (version or "не определена"),
              "доработки сделаны для: " + known["version"], ""]
     if app is None:

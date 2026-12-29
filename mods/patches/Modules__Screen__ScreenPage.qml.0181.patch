@@ -1,0 +1,38 @@
+file Modules/Screen/ScreenPage.qml
+sha256 2f4c36ab5df722ee2e08234948180b390bf6b1653a4d797e4e1b653d6e4d8e54
+@ 6 0
++import "qrc:/Mods"
+@ 17 1
++            spacing: 10
+@ 29 0
++                implicitHeight: 60
+@ 63 0
++            QText {
++                x: 30
++                text: qsTr("Minimum brightness (auto)")
++                font.pixelSize: 26
++                opacity: 0.5
++            }
++            MinBrightnessSlider {
++                anchors.horizontalCenter: parent.horizontalCenter
++                enabled: autoBrightnessSwitch.checked
++            }
+@ 65 1
++                onClicked: control.mainStackView.push(saversPage)
+@ 71 0
++            QOptionItem {
++                name: qsTr("Main screens")
++                onClicked: control.mainStackView.push(mainScreensPage)
++            }
++        }
++    }
++    Component {
++        id: saversPage
++        SaversPage {
++            onExited: control.mainStackView.pop(null)
++        }
++    }
++    Component {
++        id: mainScreensPage
++        MainScreensPage {
++            onExited: control.mainStackView.pop(null)

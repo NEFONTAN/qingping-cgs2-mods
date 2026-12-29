@@ -16,13 +16,15 @@ import translations  # noqa: E402
 
 # Qt resource tables with the screens inside QingSnow2App 4.5.6_0182 and _0175: file offsets of (tree, names, data), version
 BUNDLES = [(0x228910, 0x22A254, 0x22C65E, 3), (0x3A9BC1, 0x3A9AF1, 0x3A9C87, 3)]
+# 4.5.6_0181 is another build: the program's size -> its tables
+OTHER_BUILDS = {5995864: [(0x22F768, 0x2310AC, 0x2334B6, 3), (0x3B6248, 0x3B6144, 0x3B633A, 3)]}
 DIRECTORY, COMPRESSED = 0x02, 0x01
 
 
-def extract(app, bundles=BUNDLES):
+def extract(app, bundles=None):
     """resource path -> bytes, from the program file."""
     files = {}
-    for tree, names, data, version in bundles:
+    for tree, names, data, version in bundles or OTHER_BUILDS.get(len(app), BUNDLES):
         step = 22 if version >= 2 else 14
 
         def name(node):
@@ -69,10 +71,15 @@ def edited(factory):
     """resource path -> new content, for every screen we change or add."""
     out = {}
     folder = os.path.join(HERE, "patches")
+    # a screen that differs between firmwares has a patch for each: the one made for this factory file is used
+    patches = {}
     for entry in sorted(os.listdir(folder)):
         target, digest, hunks = read_patch(os.path.join(folder, entry))
+        patches.setdefault(target, {})[digest] = hunks
+    for target, versions in patches.items():
         original = factory[target]
-        if hashlib.sha256(original).hexdigest() != digest:
+        hunks = versions.get(hashlib.sha256(original).hexdigest())
+        if hunks is None:
             raise SystemExit("%s differs from the expected firmware, nothing done" % target)
         lines = lines_of(original)
         for first, count, new in reversed(hunks):
@@ -131,7 +138,8 @@ def pack(app):
     files = edited(factory)
     files["LANG_RU.qm"] = translations.merge(factory["LANG_RU.qm"])[0]
     tree, names, data = rcc(files)
-    return b"QPM1" + struct.pack("<III", len(tree), len(names), len(data)) + tree + names + data
+    mark = b"QPM2" if len(app) in OTHER_BUILDS else b"QPM1"  # a pack fits only the build it was made from
+    return mark + struct.pack("<III", len(tree), len(names), len(data)) + tree + names + data
 
 
 def main():

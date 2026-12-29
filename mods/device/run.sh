@@ -59,7 +59,8 @@ sync
 ) </dev/null >/dev/null 2>&1 &
 
 # the charge limit helper writes to the charger chip: only on the firmware it was made for
-if [ "$(wc -c < $APP)" -ne 5852584 ]; then
+size=$(wc -c < $APP)
+if [ "$size" -ne 5852584 ] && [ "$size" -ne 5995864 ]; then
     charger_back
 elif ! pgrep -f "^sh $M/battery.sh" >/dev/null; then
     setsid sh $M/battery.sh </dev/null >/dev/null 2>&1 &

@@ -10,6 +10,15 @@ sha256 93734fb470ae77c20118fb378d37f6d954462936c655e0c3f7a34e96716acafa
 +            onExited: control.mainStackView.pop(null)
 +        }
 +    }
++    // 0181: its own quiet period, on the same screen the over-limit page opens for it
++    Component {
++        id: factoryQuietPage
++        QTimerSchedule {
++            title: qsTr("Quiet hours")
++            timer: overLimitManager.noSoundTimer
++            onExited: control.mainStackView.pop(null)
++        }
++    }
 +
 @ 15 2
 +            x: 30
@@ -37,7 +46,7 @@ sha256 93734fb470ae77c20118fb378d37f6d954462936c655e0c3f7a34e96716acafa
 +            }
 +
 +            QuietRow {
-+                onClicked: control.mainStackView.push(quietPage)
++                onClicked: control.mainStackView.push(factory ? factoryQuietPage : quietPage)
 +            }
 @ 54 1
 @ 56 2

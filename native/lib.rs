@@ -1,4 +1,4 @@
-//! Add-on for QingSnow2App of 4.5.6_0182 and _0175, loaded with LD_PRELOAD. The program file is not changed.
+//! Add-on for QingSnow2App of 4.5.6_0182, _0175 and _0181, loaded with LD_PRELOAD. The program file is not changed.
 //! Screens: registers the pack built by screens.py or qpbuild before the program's own resources, so ours win.
 //! Code: patches a few instructions in memory, only if every one of them is exactly as expected.
 #![no_std]
@@ -14,7 +14,8 @@ fn panic(_: &core::panic::PanicInfo) -> ! {
 pub extern "C" fn rust_eh_personality() {}
 
 const APP_PATH: &[u8] = b"/oem/bin/QingSnow2App";
-const APP_SIZE: isize = 5_852_584;
+const APP_SIZE: isize = 5_852_584; // 0182 and 0175: one program file
+const APP_SIZE_0181: isize = 5_995_864;
 const PACK: &[u8] = b"/data/mods/screens.bin\0";
 
 const PLT_REGISTER_RESOURCE: usize = 0x416d00;
@@ -69,6 +70,50 @@ const EXPECTED: [(usize, u32); 24] = [
     (FROM_JSON_CALL, 0x97f9_2706),
     (PLT_FROM_JSON, 0xb000_22d0),
 ];
+
+// 0181 is another build of the program: the same code further on (the stop button's call also moved inside its
+// function). The same points in the same order as above.
+const EXPECTED_0181: [(usize, u32); 24] = [
+    (0x5a0dbc, 0x7100_0c3f), // GET_BRIGHTNESS
+    (0x5a157c, 0x97ff_fe10), // TARGET_CALL
+    (0x416d60, 0xb000_23d0), // PLT_REGISTER_RESOURCE
+    (0x417270, 0x9000_23d0), // PLT_TIMER_START
+    (0x417240, 0x9000_23d0), // PLT_TIMER_SET_INTERVAL
+    (0x415cf0, 0xb000_23d0), // PLT_CURRENT_TIME
+    (0x5a162c, 0x3941_2000), // SET_BRIGHTNESS
+    (0x5a17b8, 0x17ff_ff9d), // AUTO_BRIGHTNESS_TAIL
+    (0x5a180c, 0x17ff_ff88), // SCREEN_ON_TAIL
+    (0x585a7c, 0xa9b8_7bfd), // CHECK_UPDATE_AUTO
+    (0x583034, 0xa9b8_7bfd), // APP_UPGRADE
+    (0x5946dc, 0x17ff_fefb), // PLAY_ALARM_TAIL
+    (0x5930ec, 0xa9be_7bfd), // IS_PLAYING
+    (0x59f11c, 0x97ff_d0a1), // OL_STOP_RECOVERED
+    (0x6122b4, 0x97fe_043b), // OL_STOP_BUTTON
+    (0x5946e4, 0xbd40_6c00), // PLAY_OVERLIMIT
+    (0x5942c8, 0xa9b6_7bfd), // PLAY_RINGTONE
+    (0x593250, 0xa9ba_7bfd), // TEST_ALARM
+    (0x5932f8, 0xa9ba_7bfd), // TEST_WARNING
+    (0x54aa14, 0xa9b6_7bfd), // PM_REFRESH
+    (0x54b45c, 0xa9bc_7bfd), // TIME_IN_RANGE
+    (0x5933a0, 0xa9bb_7bfd), // STOP_PLAY
+    (0x5d2d20, 0x97f9_0e7c), // FROM_JSON_CALL
+    (0x416710, 0x9000_23d0), // PLT_FROM_JSON
+];
+
+static mut OTHER_BUILD: bool = false; // the running program is 0181
+static mut FROM_JSON_PLT: usize = 0; // for qp_json_tap, which jumps on to it
+
+/// Where a point is in the running program: the constants above are 0182's.
+unsafe fn at(point: usize) -> usize {
+    if OTHER_BUILD {
+        for (i, &(address, _)) in EXPECTED.iter().enumerate() {
+            if address == point {
+                return EXPECTED_0181[i].0;
+            }
+        }
+    }
+    point
+}
 
 unsafe fn syscall6(n: usize, a: usize, b: usize, c: usize, d: usize, e: usize, f: usize) -> isize {
     let ret: isize;
@@ -178,12 +223,12 @@ type SetBrightness = unsafe extern "C" fn(*mut u8, i32);
 unsafe extern "C" fn hook_brightness(this: *mut u8, value: i32) {
     let min = setting(b"minBrightness", 0).min(1000);
     let v = if value > 0 && value < min { min } else { value };
-    let orig: SetBrightness = core::mem::transmute(SET_BRIGHTNESS);
+    let orig: SetBrightness = core::mem::transmute(at(SET_BRIGHTNESS));
     orig(this, v)
 }
 
 unsafe extern "C" fn hook_target(this: *mut u8, lux: i32) -> i32 {
-    let orig: unsafe extern "C" fn(*mut u8, i32) -> i32 = core::mem::transmute(GET_BRIGHTNESS);
+    let orig: unsafe extern "C" fn(*mut u8, i32) -> i32 = core::mem::transmute(at(GET_BRIGHTNESS));
     let value = orig(this, lux);
     let min = setting(b"minBrightness", 0).min(1000);
     if value > 0 && value < min {
@@ -249,13 +294,13 @@ fn quiet_now(minute: i32, from: i32, to: i32) -> bool {
 static mut ALARM_STARTED: bool = false;
 
 unsafe fn alarm_ringing(this: *mut u8) -> bool {
-    let playing: unsafe extern "C" fn(*mut u8) -> u32 = core::mem::transmute(IS_PLAYING);
+    let playing: unsafe extern "C" fn(*mut u8) -> u32 = core::mem::transmute(at(IS_PLAYING));
     ALARM_STARTED && playing(this) & 0xff != 0
 }
 
 unsafe extern "C" fn hook_alarm_play(this: *mut u8, path: *const u8, looped: u32) {
     ALARM_STARTED = true;
-    let ring: Play = core::mem::transmute(PLAY_RINGTONE); // goes on through hook_ringtone
+    let ring: Play = core::mem::transmute(at(PLAY_RINGTONE)); // goes on through hook_ringtone
     ring(this, path, looped)
 }
 
@@ -263,7 +308,7 @@ unsafe extern "C" fn hook_overlimit_stop(this: *mut u8) {
     if alarm_ringing(this) {
         return;
     }
-    let stop: unsafe extern "C" fn(*mut u8) = core::mem::transmute(STOP_PLAY);
+    let stop: unsafe extern "C" fn(*mut u8) = core::mem::transmute(at(STOP_PLAY));
     stop(this)
 }
 
@@ -272,7 +317,7 @@ unsafe extern "C" fn hook_overlimit(this: *mut u8, path: *const u8, looped: u32)
         return; // never replace or cut short a ringing alarm
     }
     if setting(b"quietEnabled", 0) == 1 {
-        let now: unsafe extern "C" fn() -> i32 = core::mem::transmute(PLT_CURRENT_TIME);
+        let now: unsafe extern "C" fn() -> i32 = core::mem::transmute(at(PLT_CURRENT_TIME));
         if quiet_now(now() / 60_000, setting(b"quietFrom", 23 * 60), setting(b"quietTo", 8 * 60)) {
             return;
         }
@@ -283,13 +328,13 @@ unsafe extern "C" fn hook_overlimit(this: *mut u8, path: *const u8, looped: u32)
     ALARM_STARTED = false;
     let seconds = setting(b"alarmSeconds", 10);
     if seconds > 0 && seconds < 600 {
-        let set: SetInterval = core::mem::transmute(PLT_TIMER_SET_INTERVAL);
+        let set: SetInterval = core::mem::transmute(at(PLT_TIMER_SET_INTERVAL));
         set(ringtone_timer(this), seconds * 1000); // restarts the running timer
     }
 }
 
 unsafe extern "C" fn hook_ringtone(this: *mut u8, path: *const u8, looped: u32) {
-    let set: SetInterval = core::mem::transmute(PLT_TIMER_SET_INTERVAL);
+    let set: SetInterval = core::mem::transmute(at(PLT_TIMER_SET_INTERVAL));
     set(ringtone_timer(this), FACTORY_STOP_MS);
     free_output();
     let orig: Play = core::mem::transmute(ORIG_RINGTONE);
@@ -332,13 +377,13 @@ unsafe fn sensor_power(this: *mut u8, on: bool) {
 }
 
 unsafe fn next_poll(this: *mut u8) {
-    let start: Runner = core::mem::transmute(PLT_TIMER_START);
+    let start: Runner = core::mem::transmute(at(PLT_TIMER_START));
     start(*(this.add(0x50) as *const *mut u8))
 }
 
 unsafe extern "C" fn hook_pm_refresh(this: *mut u8) {
     let orig: Runner = core::mem::transmute(ORIG_PM_REFRESH);
-    let in_range: unsafe extern "C" fn(*const u8) -> u32 = core::mem::transmute(TIME_IN_RANGE);
+    let in_range: unsafe extern "C" fn(*const u8) -> u32 = core::mem::transmute(at(TIME_IN_RANGE));
     let cycle = pm_cycle(setting(b"pmMode", 0));
     let (on, period) = match cycle {
         Some(c) if in_range(this.add(0x70)) & 0xff == 0 => c,
@@ -379,10 +424,11 @@ core::arch::global_asm!(
     "ldp x0, x1, [sp, #16]",
     "ldr x8, [sp, #32]",
     "ldp x29, x30, [sp], #48",
-    "movz x16, #0x66b0", // PLT_FROM_JSON
-    "movk x16, #0x41, lsl #16",
+    "adrp x16, {plt}",
+    "ldr x16, [x16, :lo12:{plt}]",
     "br x16",
     scan = sym scan_reply,
+    plt = sym FROM_JSON_PLT,
 );
 extern "C" {
     fn qp_json_tap();
@@ -549,32 +595,32 @@ unsafe fn install_hooks() -> bool {
     let alarm = veneer(v + 112, hook_alarm_play as *const () as usize);
     let silence = veneer(v + 128, hook_overlimit_stop as *const () as usize);
     let json = veneer(v + 144, qp_json_tap as *const () as usize);
-    ORIG_OVERLIMIT = trampoline(v + 64, PLAY_OVERLIMIT);
-    ORIG_RINGTONE = trampoline(v + 72, PLAY_RINGTONE);
-    ORIG_PM_REFRESH = trampoline(v + 80, PM_REFRESH);
+    ORIG_OVERLIMIT = trampoline(v + 64, at(PLAY_OVERLIMIT));
+    ORIG_RINGTONE = trampoline(v + 72, at(PLAY_RINGTONE));
+    ORIG_PM_REFRESH = trampoline(v + 80, at(PM_REFRESH));
     let test_alarm = veneer(v + 160, hook_test_alarm as *const () as usize);
     let test_warning = veneer(v + 176, hook_test_warning as *const () as usize);
-    ORIG_TEST_ALARM = trampoline(v + 192, TEST_ALARM);
-    ORIG_TEST_WARNING = trampoline(v + 200, TEST_WARNING);
+    ORIG_TEST_ALARM = trampoline(v + 192, at(TEST_ALARM));
+    ORIG_TEST_WARNING = trampoline(v + 200, at(TEST_WARNING));
     if syscall6(SYS_MPROTECT, VENEER_AREA, 0x1000, 5, 0, 0, 0) != 0 {
         return false;
     }
     flush(VENEER_AREA, 208);
 
-    write_code(AUTO_BRIGHTNESS_TAIL, branch(AUTO_BRIGHTNESS_TAIL, brightness));
-    write_code(SCREEN_ON_TAIL, branch(SCREEN_ON_TAIL, brightness));
-    write_code(TARGET_CALL, branch(TARGET_CALL, target) | 0x8000_0000); // bl
-    write_code(PLAY_OVERLIMIT, branch(PLAY_OVERLIMIT, overlimit));
-    write_code(PLAY_RINGTONE, branch(PLAY_RINGTONE, ringtone));
-    write_code(TEST_ALARM, branch(TEST_ALARM, test_alarm));
-    write_code(TEST_WARNING, branch(TEST_WARNING, test_warning));
-    write_code(PM_REFRESH, branch(PM_REFRESH, pm));
-    write_code(PLAY_ALARM_TAIL, branch(PLAY_ALARM_TAIL, alarm));
-    write_code(OL_STOP_RECOVERED, branch(OL_STOP_RECOVERED, silence) | 0x8000_0000); // bl
-    write_code(OL_STOP_BUTTON, branch(OL_STOP_BUTTON, silence) | 0x8000_0000);
-    write_code(FROM_JSON_CALL, branch(FROM_JSON_CALL, json) | 0x8000_0000); // bl
-    write_code(CHECK_UPDATE_AUTO, RET);
-    write_code(APP_UPGRADE, RET);
+    write_code(at(AUTO_BRIGHTNESS_TAIL), branch(at(AUTO_BRIGHTNESS_TAIL), brightness));
+    write_code(at(SCREEN_ON_TAIL), branch(at(SCREEN_ON_TAIL), brightness));
+    write_code(at(TARGET_CALL), branch(at(TARGET_CALL), target) | 0x8000_0000); // bl
+    write_code(at(PLAY_OVERLIMIT), branch(at(PLAY_OVERLIMIT), overlimit));
+    write_code(at(PLAY_RINGTONE), branch(at(PLAY_RINGTONE), ringtone));
+    write_code(at(TEST_ALARM), branch(at(TEST_ALARM), test_alarm));
+    write_code(at(TEST_WARNING), branch(at(TEST_WARNING), test_warning));
+    write_code(at(PM_REFRESH), branch(at(PM_REFRESH), pm));
+    write_code(at(PLAY_ALARM_TAIL), branch(at(PLAY_ALARM_TAIL), alarm));
+    write_code(at(OL_STOP_RECOVERED), branch(at(OL_STOP_RECOVERED), silence) | 0x8000_0000); // bl
+    write_code(at(OL_STOP_BUTTON), branch(at(OL_STOP_BUTTON), silence) | 0x8000_0000);
+    write_code(at(FROM_JSON_CALL), branch(at(FROM_JSON_CALL), json) | 0x8000_0000); // bl
+    write_code(at(CHECK_UPDATE_AUTO), RET);
+    write_code(at(APP_UPGRADE), RET);
     true
 }
 
@@ -589,10 +635,17 @@ unsafe fn right_program() -> bool {
         0,
         0,
     );
-    if n < 0 || &link[..n as usize] != APP_PATH || file_size(b"/proc/self/exe\0") != APP_SIZE {
+    let size = file_size(b"/proc/self/exe\0");
+    if n < 0 || &link[..n as usize] != APP_PATH || (size != APP_SIZE && size != APP_SIZE_0181) {
         return false; // a child process (shell etc.) or another firmware
     }
-    EXPECTED.iter().all(|&(addr, word)| core::ptr::read_volatile(addr as *const u32) == word)
+    OTHER_BUILD = size == APP_SIZE_0181;
+    let points = if OTHER_BUILD { &EXPECTED_0181 } else { &EXPECTED };
+    if !points.iter().all(|&(addr, word)| core::ptr::read_volatile(addr as *const u32) == word) {
+        return false;
+    }
+    FROM_JSON_PLT = at(PLT_FROM_JSON);
+    true
 }
 
 unsafe fn load_pack() -> Option<(*const u8, *const u8, *const u8)> {
@@ -612,7 +665,7 @@ unsafe fn load_pack() -> Option<(*const u8, *const u8, *const u8)> {
     let base = map as usize as *const u8;
     let word = |at: usize| unsafe { u32::from_le_bytes(*(base.add(at) as *const [u8; 4])) as usize };
     let (tree, names, data) = (word(4), word(8), word(12));
-    if core::slice::from_raw_parts(base, 4) != b"QPM1" || 16 + tree + names + data != size as usize {
+    if core::slice::from_raw_parts(base, 4) != if OTHER_BUILD { b"QPM2" } else { b"QPM1" } || 16 + tree + names + data != size as usize {
         return None;
     }
     Some((base.add(16), base.add(16 + tree), base.add(16 + tree + names)))
@@ -627,7 +680,7 @@ unsafe extern "C" fn init() {
         return;
     };
     let register: unsafe extern "C" fn(i32, *const u8, *const u8, *const u8) -> u32 =
-        core::mem::transmute(PLT_REGISTER_RESOURCE);
+        core::mem::transmute(at(PLT_REGISTER_RESOURCE));
     register(2, tree, names, data);
     if install_hooks() {
         log(b"qpmods: screens and code hooks are on\n");

@@ -30,6 +30,10 @@ OUR_LINE = ("\t\tif [ -f /data/mods/run.sh ]; then sh /data/mods/run.sh -platfor
             "else /qingping/bin/QingSnow2App -platform eglfs & fi\n")
 # CHECK_UPDATE_AUTO in native/lib.rs: the add-on turns its first instruction into "ret" once its hooks are on
 UPDATE_CHECK = 0x57FFBC
+# every program the add-on is made for: its checksum -> (the firmware, where UPDATE_CHECK is in it). 4.5.6_0181 is a
+# build of its own, supported for trial: native/lib.rs and the screens builders keep its addresses and tables apart
+PROGRAMS = {APP_SHA256: (FIRMWARE, UPDATE_CHECK),
+            "715abe67c1f4395c80a703d692de5fb69fa66b3e6db6213b0d6f4054ac0ec86f": ("4.5.6_0181", 0x585A7C)}
 RET = ["c0", "03", "5f", "d6"]
 
 
@@ -69,30 +73,31 @@ def reboot_and_wait():
     stop("прибор не вернулся за 6 минут. Проверьте его и запустите --check.")
 
 
-def loaded():
+def loaded(update_check):
     pid = (adb("shell", "pidof QingSnow2App", check=False).split() or [""])[0]
     if not pid or "libqpmods" not in adb("shell", "cat /proc/%s/maps" % pid, check=False):
         return False
-    word = adb("shell", "dd if=/proc/%s/mem bs=1 skip=%d count=4 2>/dev/null | od -An -tx1" % (pid, UPDATE_CHECK))
+    word = adb("shell", "dd if=/proc/%s/mem bs=1 skip=%d count=4 2>/dev/null | od -An -tx1" % (pid, update_check))
     return word.split() == RET
 
 
 def install(yes):
-    if device_sha(APP) != APP_SHA256:
+    program = device_sha(APP)
+    if program not in PROGRAMS:
         stop("на приборе другая прошивка. Доработки сделаны только для %s, ничего не изменено.\n"
              "Отчёт о прошивке прибора собирает check.bat (python3 mods/install.py --report)." % FIRMWARE)
     state, factory = watchdog_state()
     if state == "unknown":
         stop("файл запуска %s изменён кем-то другим, ничего не изменено." % WATCHDOG)
     print("Прибор подходит: прошивка %s, доработки %s."
-          % (report.firmware_version() or FIRMWARE, "уже стоят, будут обновлены" if state == "installed" else "не стоят"))
+          % (report.firmware_version() or PROGRAMS[program][0], "уже стоят, будут обновлены" if state == "installed" else "не стоят"))
     confirm("Установить? Прибор должен быть на зарядке", yes)
     os.makedirs(os.path.join(device.ROOT, "backup"), exist_ok=True)
     with open(os.path.join(device.ROOT, "backup", "watchdog.sh"), "wb") as f:
         f.write(factory)
     print("Беру экраны из программы вашего прибора...")
     app = read_device(APP)
-    if app is None or sha(app) != APP_SHA256:
+    if app is None or sha(app) != program:
         stop("программа не скачалась с прибора целиком, запустите ещё раз.")
     files = {"screens.bin": screens.pack(app)}
     for name, folder in (("libqpmods.so", HERE), ("run.sh", os.path.join(HERE, "device")),
@@ -120,7 +125,7 @@ def install(yes):
     # a full restart also for an update: restarting only the program once left a device hung
     reboot_and_wait()
     time.sleep(20)
-    if not loaded():
+    if not loaded(PROGRAMS[program][1]):
         stop("доработки не загрузились. Запустите удаление (remove) и напишите, что произошло.")
     print("\nГотово. Настройки появились в обычных меню прибора.")
 
@@ -162,7 +167,7 @@ def main():
     elif options.remove:
         remove(options.yes)
     elif options.check:
-        print("Прошивка подходит:", "да" if device_sha(APP) == APP_SHA256 else "нет")
+        print("Прошивка подходит:", "да" if device_sha(APP) in PROGRAMS else "нет")
         print("Доработки:", {"factory": "не стоят", "installed": "стоят", "unknown": "файл запуска изменён"}
               [watchdog_state()[0]])
     else:

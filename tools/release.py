@@ -75,7 +75,8 @@ def manifest():
         version = f.read().strip()
     with open(os.path.join(MODS, "firmware.json"), encoding="utf-8") as f:
         firmware = json.load(f)
-    return "version=%s\nfirmware=%s\n" % (version, firmware["sha256"])
+    programs = [firmware["sha256"], *firmware.get("also", [])]  # update.sh looks for its own among these lines
+    return "version=%s\n" % version + "".join("firmware=%s\n" % digest for digest in programs)
 
 
 def add(tar, name, data):

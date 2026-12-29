@@ -35,6 +35,11 @@ VolumeAdjustPage	10 min	10 мин
 QuietRow	Quiet hours	Тихие часы
 QuietRow	Off	Выкл
 QuietPage	Quiet hours	Тихие часы
+VolumeAdjustPage	Quiet hours	Тихие часы
+OverLimitList	Non-sound Period	Тихие часы
+OverLimitPage	Non-sound Period	Тихие часы
+OverLimitList	Triggered Alert	Уведомление о превышении
+OverLimitPage	Triggered Alert	Уведомление о превышении
 ScreenPage	Minimum brightness (auto)	Минимальная яркость (в авторежиме)
 ScreenPage	Main screens	Главные экраны
 ScreenPage	Auto-Brightness	Автояркость

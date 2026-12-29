@@ -1,0 +1,15 @@
+file Qing/Frames/TimerSchedule/QTimerSchedule.qml
+sha256 5a9f5936bf53fd76beadc627c8bfbbf9a3a2d373fc2ccb86c7c070fc6e78c3eb
+@ 12 0
++    property string switchText: ""
++    property Component footer
++    property int spacing: 20
+@ 19 1
++            spacing: control.spacing
+@ 22 1
++                text: control.switchText || control.title
+@ 37 0
++            }
++            Loader {
++                width: parent.width
++                sourceComponent: control.footer

@@ -2,6 +2,9 @@
 "version": "4.5.6_0182 и 4.5.6_0175",
 "size": 5852584,
 "sha256": "14854701bc24cb7148144cd204e3e4dad44fb4b4bb8913ddd17a45bae2b7237e",
+"also": [
+"715abe67c1f4395c80a703d692de5fb69fa66b3e6db6213b0d6f4054ac0ec86f"
+],
 "program": "/qingping/bin/QingSnow2App",
 "watchdog": "/qingping/bin/watchdog.sh",
 "watchdogs": [

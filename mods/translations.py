@@ -62,6 +62,13 @@ add('VolumeAdjustPage', {
 })
 add('QuietRow', {'Quiet hours': 'Тихие часы', 'Off': 'Выкл'})
 add('QuietPage', {'Quiet hours': 'Тихие часы'})
+add('VolumeAdjustPage', {'Quiet hours': 'Тихие часы'})
+# 4.5.6_0181's own quiet period goes by the same name as ours does elsewhere
+add('OverLimitList', {'Non-sound Period': 'Тихие часы'})
+add('OverLimitPage', {'Non-sound Period': 'Тихие часы'})
+# and its title of the over-limit page lacks a letter
+add('OverLimitList', {'Triggered Alert': 'Уведомление о превышении'})
+add('OverLimitPage', {'Triggered Alert': 'Уведомление о превышении'})
 add('ScreenPage', {
     'Minimum brightness (auto)': 'Минимальная яркость (в авторежиме)',
     'Main screens': 'Главные экраны', 'Auto-Brightness': 'Автояркость',
