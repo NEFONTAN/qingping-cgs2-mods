@@ -1,4 +1,4 @@
-"""Установка и удаление доработок на Qingping Air Monitor 2 с прошивкой 4.5.6_0182 или 4.5.6_0175.
+"""Установка и удаление доработок на Qingping Air Monitor 2 с прошивкой 4.5.6_0182, 4.5.6_0181 или 4.5.6_0175.
 
     python install.py                установить или обновить
     python install.py --remove       удалить и вернуть заводское поведение
@@ -20,6 +20,7 @@ import screens  # noqa: E402
 from device import adb, confirm, device_sha, push, read_device, sha, stop  # noqa: E402
 
 FIRMWARE = "4.5.6_0182 и 4.5.6_0175"  # the program is the same file in both
+SUPPORTED = "4.5.6_0182, 4.5.6_0181 и 4.5.6_0175"  # every firmware, for the messages
 APP_SHA256 = "14854701bc24cb7148144cd204e3e4dad44fb4b4bb8913ddd17a45bae2b7237e"
 WATCHDOG_SHA256 = ("cb43ac5824c74881aa3db7daedeb3a9860f21fba28a9b1eaada2033ca810c587",  # factory, 0182
                    "f9ff37300ae51ebee233e461a2bb01358927fe5bcce5ff9f7f1e77734c6fbaab")  # factory, 0175
@@ -31,7 +32,7 @@ OUR_LINE = ("\t\tif [ -f /data/mods/run.sh ]; then sh /data/mods/run.sh -platfor
 # CHECK_UPDATE_AUTO in native/lib.rs: the add-on turns its first instruction into "ret" once its hooks are on
 UPDATE_CHECK = 0x57FFBC
 # every program the add-on is made for: its checksum -> (the firmware, where UPDATE_CHECK is in it). 4.5.6_0181 is a
-# build of its own, supported for trial: native/lib.rs and the screens builders keep its addresses and tables apart
+# build of its own: native/lib.rs and the screens builders keep its addresses and tables apart
 PROGRAMS = {APP_SHA256: (FIRMWARE, UPDATE_CHECK),
             "715abe67c1f4395c80a703d692de5fb69fa66b3e6db6213b0d6f4054ac0ec86f": ("4.5.6_0181", 0x585A7C)}
 RET = ["c0", "03", "5f", "d6"]
@@ -85,7 +86,7 @@ def install(yes):
     program = device_sha(APP)
     if program not in PROGRAMS:
         stop("на приборе другая прошивка. Доработки сделаны только для %s, ничего не изменено.\n"
-             "Отчёт о прошивке прибора собирает check.bat (python3 mods/install.py --report)." % FIRMWARE)
+             "Отчёт о прошивке прибора собирает check.bat (python3 mods/install.py --report)." % SUPPORTED)
     state, factory = watchdog_state()
     if state == "unknown":
         stop("файл запуска %s изменён кем-то другим, ничего не изменено." % WATCHDOG)

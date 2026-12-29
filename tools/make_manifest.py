@@ -42,7 +42,7 @@ def main():
         raise SystemExit("this is not the program of %s that install.py is made for" % install.FIRMWARE)
     program = report.Program(app)
     files = program.resources()
-    manifest = {"version": install.FIRMWARE, "size": len(app), "sha256": install.APP_SHA256,
+    manifest = {"version": install.SUPPORTED, "size": len(app), "sha256": install.APP_SHA256,
                 "also": [digest for digest in install.PROGRAMS if digest != install.APP_SHA256],
                 "program": install.APP, "watchdog": install.WATCHDOG, "watchdogs": list(install.WATCHDOG_SHA256),
                 "launch": install.FACTORY_LINE, "our_launch": install.OUR_LINE,
