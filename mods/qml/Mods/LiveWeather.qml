@@ -32,6 +32,7 @@ Item {
     // on the screen and lit: a page beside the one shown, or a card behind the front one, stands still
     property bool shown: false
     readonly property bool moving: shown && visible && screenManager.isScreenOn && kind !== ""
+                                   && !(typeof swapHost !== "undefined" && swapHost.page && swapHost.page.carouselOpen)
     property real tick: 0 // in twentieths of a second, however often it is drawn
     // drawn only as often as the movement needs: the processor's work goes with the number of frames
     readonly property int frame: kind === "rain" || kind === "sleet" ? 50 : kind === "snow" ? 66 : 100

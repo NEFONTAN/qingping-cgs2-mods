@@ -7,7 +7,7 @@ QPage {
     id: control
     title: qsTr("Main screens")
     readonly property var lowerNames: [qsTr("Cards"), qsTr("Forecast"), qsTr("Forecast"), qsTr("Rates and quotes"),
-                                       qsTr("Forecast")]
+                                       qsTr("Forecast"), qsTr("HTC Home forecast")]
     readonly property var viewNames: [qsTr("Default"), qsTr("Large names"), qsTr("Three big rows"),
                                       qsTr("One big and two small"), qsTr("Six tiles"),
                                       qsTr("Weather station")]
@@ -30,6 +30,12 @@ QPage {
                 name: qsTr("Second screen")
                 childText: control.lowerNames[mods.secondLower] || ""
                 onClicked: control.mainStackView.push(secondPage)
+            }
+            QSwitchItem {
+                Layout.fillWidth: true
+                text: qsTr("Calendar screen")
+                checked: mods.calendarOn
+                onCheckedChanged: if (checked !== mods.calendarOn) mods.calendarOn = checked
             }
             QOptionItem {
                 Layout.fillWidth: true

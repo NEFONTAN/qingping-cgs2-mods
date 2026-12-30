@@ -291,6 +291,7 @@ AddonUpdatePage	Add-ons	Доработки
 AddonUpdatePage	Not for your firmware	Не подходит к вашей прошивке
 AddonUpdatePage	The file is damaged or not the author's	Файл повреждён или чужой
 AddonUpdatePage	Put the device on the charger	Поставьте прибор на зарядку
+AddonUpdatePage	Not enough memory, restart the device	Мало памяти, перезагрузите прибор
 Carousel	Default	По умолчанию
 Carousel	Large names	Крупные названия
 Carousel	Three big rows	Три крупные строки
@@ -304,6 +305,25 @@ Carousel	Flip clock with readings	Перекидные часы с показа�
 Carousel	Flip clock	Перекидные часы
 Carousel	Night clock: dashboard	Ночная панель
 Carousel	Night clock: dial	Ночной циферблат
+Carousel	HTC Home forecast	Прогноз HTC Home
+MainScreensPage	HTC Home forecast	Прогноз HTC Home
+HtcView	Clear	Ясно
+HtcView	Partly cloudy	Переменная облачность
+HtcView	Cloudy	Облачно
+HtcView	Rain	Дождь
+HtcView	Snow	Снег
+HtcView	Sleet	Мокрый снег
+HtcView	Fog	Туман
+HtcView	Windy	Ветрено
+HtcView	Today	Сегодня
+HtcView	Tomorrow	Завтра
+HtcView	max %1	макс %1
+HtcView	min %1	мин %1
+HtcView	No forecast yet	Прогноза пока нет
+HtcView	Thunderstorm	Гроза
+HtcView	Haze	Дымка
+HtcView	Dust	Пыль
+MainScreensPage	Calendar screen	Экран с календарём
 SwipePage	Swiping	Листание свайпом
 SwipePage	Swipe up and down	Свайп вверх и вниз
 SwipePage	On a main screen, swipe up or down to see all its looks and pick one	На главном экране проведите вверх или вниз: откроются все его виды, нажмите нужный

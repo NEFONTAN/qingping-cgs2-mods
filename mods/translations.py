@@ -261,6 +261,7 @@ add('AddonUpdatePage', {
     'Add-ons': 'Доработки', 'Not for your firmware': 'Не подходит к вашей прошивке',
     "The file is damaged or not the author's": 'Файл повреждён или чужой',
     'Put the device on the charger': 'Поставьте прибор на зарядку',
+    'Not enough memory, restart the device': 'Мало памяти, перезагрузите прибор',
 })
 VIEWS = {'Default': 'По умолчанию', 'Large names': 'Крупные названия', 'Three big rows': 'Три крупные строки',
          'One big and two small': 'Крупный и два малых', 'Six tiles': 'Шесть плиток'}
@@ -269,6 +270,13 @@ add('Carousel', dict(VIEWS, **{'Cards': 'Карточки', 'Rates and quotes': 
 add('Carousel', {'Analog clock': 'Стрелочные часы', 'Flip clock with readings': 'Перекидные часы с показаниями',
                  'Flip clock': 'Перекидные часы', 'Night clock: dashboard': 'Ночная панель',
                  'Night clock: dial': 'Ночной циферблат'})
+add('Carousel', {'HTC Home forecast': 'Прогноз HTC Home'})
+add('MainScreensPage', {'HTC Home forecast': 'Прогноз HTC Home'})
+add('HtcView', {'Clear': 'Ясно', 'Partly cloudy': 'Переменная облачность', 'Cloudy': 'Облачно', 'Rain': 'Дождь',
+                'Snow': 'Снег', 'Sleet': 'Мокрый снег', 'Fog': 'Туман', 'Windy': 'Ветрено', 'Today': 'Сегодня',
+                'Tomorrow': 'Завтра', 'max %1': 'макс %1', 'min %1': 'мин %1', 'No forecast yet': 'Прогноза пока нет',
+                'Thunderstorm': 'Гроза', 'Haze': 'Дымка', 'Dust': 'Пыль'})
+add('MainScreensPage', {'Calendar screen': 'Экран с календарём'})
 add('SwipePage', {'Swiping': 'Листание свайпом', 'Swipe up and down': 'Свайп вверх и вниз',
                   'On a main screen, swipe up or down to see all its looks and pick one':
                       'На главном экране проведите вверх или вниз: откроются все его виды, нажмите нужный'})

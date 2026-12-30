@@ -54,10 +54,15 @@ QPage {
                     transformOrigin: Item.TopLeft
                     clip: true
                     Rectangle { anchors.fill: parent; color: "black" }
-                    Loader {
-                        width: 720
-                        height: 720
-                        source: "qrc:/Main/Views/Summary/SummaryView.qml"
+                    Snapshot {
+                        stamp: mods.secondLower + "," + mods.liveSky
+                        content: Component {
+                            Loader {
+                                width: 720
+                                height: 720
+                                source: "qrc:/Main/Views/Summary/SummaryView.qml"
+                            }
+                        }
                     }
                 }
                 Rectangle {
@@ -66,6 +71,10 @@ QPage {
                     border.color: "#5a5a5a"
                     border.width: 2
                     radius: 14
+                }
+                MouseArea { // a tap on the picture takes it as it is and goes back, as "back" does
+                    anchors.fill: parent
+                    onClicked: control.back()
                 }
             }
             Column {

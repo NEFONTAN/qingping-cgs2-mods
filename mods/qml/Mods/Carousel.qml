@@ -19,6 +19,18 @@ Item {
     readonly property int kind: looks.length ? looks[front] : 0
     property real grown: 1 // the opening: 0 the whole screen, 1 a card
     property bool embedded: false // a page of the settings: it stays, and the pick stays on it
+    property Item behind: null    // the main screen under the gallery: the picture of the look in use
+    property int turn: 0          // how many of the other cards may be put together by now: one at a time
+    // what the looks are drawn from: a change here, and their pictures are taken anew
+    readonly property string signature: [mods.largeMain, mods.largeSet, mods.topPlaces, mods.rowPlaces, mods.sixPlaces,
+        mods.stationGraph, mods.stationBlock, mods.pctInside, mods.liveSky, mods.secondCards, mods.marketCards,
+        mods.marketOn, mods.dialPlaces, mods.dialHands].join()
+    Timer { // not while the finger or the slide moves the cards
+        interval: 450
+        repeat: true
+        running: car.opened && car.turn < 2 && !finger.pressed && !slide.running
+        onTriggered: car.turn++
+    }
     property real full: embedded ? 380 : 440            // the card
     readonly property real cardTop: embedded ? 0 : 80
     property real buttonY: embedded ? 446 : 592
@@ -32,7 +44,8 @@ Item {
             return [qsTr("Default"), qsTr("Large names"), qsTr("Three big rows"), qsTr("One big and two small"),
                     qsTr("Six tiles"), qsTr("Weather station")][kind]
         if (screen === "second")
-            return [qsTr("Cards"), qsTr("Forecast"), qsTr("Forecast"), qsTr("Rates and quotes"), qsTr("Forecast")][kind]
+            return [qsTr("Cards"), qsTr("Forecast"), qsTr("Forecast"), qsTr("Rates and quotes"), qsTr("Forecast"),
+                    qsTr("HTC Home forecast")][kind]
         switch (kind) {
         case 101: return qsTr("Night clock: dashboard")
         case 102: return qsTr("Night clock: dial")
@@ -61,12 +74,19 @@ Item {
         var lower = mods.secondLower
         if (lower === 1 || lower === 2 || lower === 4)
             mods.forecastKind = lower
-        return mods.marketOn || lower === 3 ? [0, mods.forecastKind, 3] : [0, mods.forecastKind]
+        return mods.marketOn || lower === 3 ? [0, mods.forecastKind, 3, 5] : [0, mods.forecastKind, 5]
     }
     function show(which) {
+        var list = offered(which)
+        // the cards of the last time stay, with their pictures; another screen or another set of looks: new ones
+        var fresh = screen !== which || looks.join() !== list.join()
+        if (fresh)
+            looks = []
         screen = which
-        looks = offered(which)
-        pos = Math.max(0, looks.indexOf(now))
+        turn = 0
+        pos = Math.max(0, list.indexOf(now)) // before the cards are made: they ask which one is in front
+        if (fresh)
+            looks = list
         market.preview = which === "second" // the rates of a card not chosen yet are asked for too
         opened = true
         if (embedded)
@@ -77,7 +97,6 @@ Item {
     function close() {
         opened = false
         market.preview = false
-        looks = [] // the cards and their screens go
     }
     function take() {
         if (screen === "first") {
@@ -130,6 +149,15 @@ Item {
         onTriggered: car.close()
     }
 
+    Component {
+        id: headerLine
+        Loader {
+            width: 720
+            height: 72
+            source: "qrc:/Main/Header/HeaderBar.qml"
+            onLoaded: item.timeVisible = car.screen === "first" // as on the screen itself
+        }
+    }
     Rectangle {
         anchors.fill: parent
         color: "black"
@@ -144,27 +172,30 @@ Item {
             width: car.size
             height: car.size
             visible: Math.abs(index - car.pos) < 1.5
-            Item {
-                width: 720
-                height: 720
+            // the cards are pictures of the screens: nothing in them moves or weighs on the swipe
+            Snapshot {
                 scale: car.size / 720
                 transformOrigin: Item.TopLeft
                 clip: true
-                Loader {
-                    active: false
-                    asynchronous: index !== car.front
-                    sourceComponent: car.screen === "first" ? firstLook : car.screen === "second" ? secondLook : saverLook
-                    // the one in front and its neighbours; once made, a card stays while the gallery is open
-                    readonly property bool near: Math.abs(index - car.front) <= 1
-                    onNearChanged: if (near) active = true
-                    Component.onCompleted: active = near
-                }
-                Loader {
-                    width: 720
-                    height: 72
-                    active: car.main // a saver has no header
-                    source: "qrc:/Main/Header/HeaderBar.qml"
-                    onLoaded: item.timeVisible = car.screen === "first" // as on the screen itself
+                // the one in front; then the next, then the one before. Once made, a card stays for the next time
+                readonly property int away: index - Math.round(car.pos)
+                wanted: away === 0 || (Math.abs(away) === 1 && car.turn > (away > 0 ? 0 : 1) && !finger.pressed && !slide.running)
+                gently: away !== 0
+                source: car.behind && card.look === car.now ? car.behind : null
+                over: car.main ? headerLine : null
+                side: car.full
+                stamp: car.signature
+                content: Component {
+                    Item {
+                        width: 720
+                        height: 720
+                        Loader {
+                            sourceComponent: car.screen === "first" ? firstLook : car.screen === "second" ? secondLook : saverLook
+                        }
+                        Loader {
+                            sourceComponent: car.main ? headerLine : null // a saver has no header
+                        }
+                    }
                 }
             }
             Rectangle {
@@ -194,7 +225,6 @@ Item {
                 Loader {
                     width: 720
                     height: 720
-                    active: car.visible // anew after its settings: a clock reads its dials only once
                     source: car.saverFile(card.look)
                 }
             }
@@ -272,8 +302,8 @@ Item {
         radius: 38
         color: "#2A2A2A"
         opacity: finger.pressed && finger.onButton && !finger.moved ? 0.5 : car.grown
-        // the factory's own look of the first screen and the night dashboard have nothing to set
-        visible: car.screen === "first" ? car.kind > 0 : car.kind !== 101
+        // the factory's own look of the first screen, the night dashboard and "HTC Home" have nothing to set
+        visible: car.screen === "first" ? car.kind > 0 : car.kind !== 101 && !(car.screen === "second" && car.kind === 5)
         QText {
             anchors.centerIn: parent
             text: qsTr("Set up")

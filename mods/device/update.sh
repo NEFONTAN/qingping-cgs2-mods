@@ -12,7 +12,8 @@ BASE=${QP_BASE:-https://github.com/NEFONTAN/qingping-cgs2-mods/releases/latest/d
 
 say() { echo "$*" > $SAY.new && mv $SAY.new $SAY; }
 fail() { say "error $*"; rm -rf $GET.tar.gz $GET.sig $GET.txt $NEW; exit 1; }
-fetch() { curl -sSfL -m 90 -o "$2" "$BASE/$1" 2>/dev/null; }
+# a release is under a megabyte: a much larger answer is not taken, /tmp is memory
+fetch() { curl -sSfL -m 90 --max-filesize 8388608 -o "$2" "$BASE/$1" 2>/dev/null; }
 line() { sed -n "s/^$1=//p" "$2" 2>/dev/null | head -n 1; }
 
 # whether version $1 is later than $2
@@ -32,10 +33,24 @@ check() {
     if newer "$latest" "$(cat $M/VERSION 2>/dev/null)"; then say "new $latest"; else say "latest $latest"; fi
 }
 
+# An update takes about 3 MB of /data and 12 MB of memory. It starts only with room to spare: the factory's watchdog
+# kills the screens' program when "free" memory falls under 45 MB
+room() {
+    [ "$(df -k ${M%/*} | awk 'END { print $(NF - 2) }')" -ge 20480 ] || return 1
+    free=$(sed -n 's/^MemFree: *\([0-9]*\).*/\1/p' /proc/meminfo)
+    if [ "$free" -lt 71680 ]; then # the cache of files counts against "free" and is given back when asked
+        sync
+        echo 3 2>/dev/null > /proc/sys/vm/drop_caches
+        free=$(sed -n 's/^MemFree: *\([0-9]*\).*/\1/p' /proc/meminfo)
+    fi
+    [ "$free" -ge 71680 ]
+}
+
 install() {
     # a device that dies halfway would be left without the add-on
     [ "$(cat /sys/class/power_supply/ac/online)" = 1 ] || [ "$(cat /sys/class/power_supply/battery/capacity)" -ge 20 ] \
         || fail battery
+    room || fail memory
     say downloading
     chmod +x $M/qpbuild 2>/dev/null # every boot takes the right to run from all files in /data
     [ -x $M/qpbuild ] || fail setup
@@ -54,10 +69,10 @@ install() {
         sh -n "$script" || fail script
     done
     cp $M/run.sh $NEW/run.sh || fail swap # the launcher stays as it was installed
-    line version $NEW/addon.txt > $NEW/VERSION
+    line version $NEW/addon.txt > $NEW/VERSION || fail swap
     rm -rf $NEW/patches $NEW/qml $NEW/translations.tsv $NEW/addon.txt
-    echo 0 > $NEW/fails
-    touch $NEW/fresh # run.sh goes back to the one before if this one does not come up
+    echo 0 > $NEW/fails || fail swap
+    touch $NEW/fresh || fail swap # run.sh goes back to the one before if this one does not come up
     rm -rf $OLD && mv $M $OLD || fail swap
     mv $NEW $M || { mv $OLD $M; fail swap; }
     rm -f $GET.tar.gz $GET.sig $GET.txt

@@ -7,7 +7,7 @@ import "qrc:/Main/Views/Summary"
 Item {
     id: control
     anchors.fill: parent
-    z: mods.liveSky ? -1 : 0 // the living sky lies behind the factory's date and clock
+    z: mods.liveSky && lower !== 5 ? -1 : 0 // the living sky lies behind the factory's date and clock
 
     property int lower: mods.secondLower
     readonly property bool forecast: lower === 1 || lower === 2
@@ -138,7 +138,7 @@ Item {
     }
 
     Loader { // the sky outside, moving, under everything here
-        active: mods.liveSky
+        active: mods.liveSky && control.lower !== 5
         source: "qrc:/Mods/LiveWeather.qml"
     }
 
@@ -154,7 +154,7 @@ Item {
         y: control.forecast ? 350 : 360
         width: 660
         height: 150
-        visible: !control.noWeather && control.lower !== 4
+        visible: !control.noWeather && control.lower !== 4 && control.lower !== 5
 
         QMouseArea {
             onClick: openPage("qrc:/Forecast/Weather/WeatherPage.qml")
@@ -211,6 +211,13 @@ Item {
             clickable: sensorId === "aqi"
             onClicked: if (sensorId === "aqi") openPage("qrc:/Forecast/AQI/AQIPage.qml")
         }
+    }
+
+    Loader { // "HTC Home": the whole screen under the top line, over the factory's date and clock
+        anchors.fill: parent
+        z: 1
+        active: control.lower === 5
+        source: "qrc:/Mods/HtcView.qml"
     }
 
     Item {

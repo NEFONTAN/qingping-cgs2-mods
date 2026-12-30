@@ -18,6 +18,7 @@ sha256 7d3086894420d9e581171247fd33022632b0e9c092cb4fd066c2f6b54d016b6e
 +            }
 +            Carousel {
 +                id: carousel
++                behind: view // the main screens themselves, without the line at the top
 +                z: 30
 +                onOpenedChanged: control.carouselOpen = opened
 +                onSetup: {
@@ -44,6 +45,38 @@ sha256 7d3086894420d9e581171247fd33022632b0e9c092cb4fd066c2f6b54d016b6e
 +        return name === "summaryView" && !(alarmManager.delayedAlarms.length > 0) ? "second" : ""
 +    }
 +    QtObject { Component.onCompleted: swapHost.page = control }
++    // The month, a main screen of its own before the quick menu, which stays the last one. The path is counted from
++    // the number of pages: the page on screen stays, or at the start the one that was left.
++    property bool withCalendar: mods.calendarOn
++    property bool pagesPlaced: false
++    onWithCalendarChanged: if (pagesPlaced) placeCalendar(model.get((view.currentIndex + 1) % model.count).name)
++    function placeCalendar(keep) {
++        removePage("calendarView")
++        // the saved page is a number in the list as it was then: with the month or without it (before 1.5 without)
++        var saved = global.currentMainPageIndex
++        if (keep === "" && saved !== -1 && mods.calendarSaved !== withCalendar) {
++            var names = []
++            for (var j = 0; j < model.count; ++j)
++                names.push(model.get(j).name)
++            if (mods.calendarSaved)
++                names.splice(names.indexOf("settingView"), 0, "calendarView")
++            keep = names[(saved + 1) % names.length]
++        }
++        for (var i = 0; withCalendar && i < model.count; ++i) {
++            if (model.get(i).name === "settingView") {
++                model.insert(i, {"name": "calendarView", "source": "qrc:/Mods/CalendarPage.qml"})
++                break
++            }
++        }
++        if (keep !== "") {
++            showPage(withCalendar || keep !== "calendarView" ? keep : "airDatasView")
++            global.currentMainPageIndex = view.currentIndex
++        } else if (saved !== -1 && saved < model.count)
++            view.currentIndex = saved
++        mods.calendarSaved = withCalendar
++        pagesPlaced = true
++    }
++    QtObject { Component.onCompleted: Qt.callLater(control.placeCalendar, "") }
 +    // The main screen on show ("" while a page is open over it), and a way to show another one. The path
 +    // starts off the left edge, so the page on screen is the one after view.currentIndex.
 +    function shownPage() {

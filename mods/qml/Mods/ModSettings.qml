@@ -18,7 +18,9 @@ Settings {
     property int nightSaver: 101 // a factory saver's number, or 100 + ownSaver
     property string dialPlaces: "date,temp,co2,humi,none,none,none,none"
     property int dialHands: 2
-    property int secondLower: 0 // 0 cards, 1 hourly, 2 daily, 3 rates, 4 daily as a table
+    property bool calendarOn: true // the month as a fourth main screen
+    property bool calendarSaved: false // the saved number of the main screen was counted with the month in the list
+    property int secondLower: 0 // 0 cards, 1 hourly, 2 daily, 3 rates, 4 daily as a table, 5 HTC Home
     property string secondCards: "aqi,uv" // factory pair; see SecondLower.qml for the names
     property bool pctInside: false
     property int pmMode: 0
