@@ -54,13 +54,19 @@ sha256 7d3086894420d9e581171247fd33022632b0e9c092cb4fd066c2f6b54d016b6e
 +        removePage("calendarView")
 +        // the saved page is a number in the list as it was then: with the month or without it (before 1.5 without)
 +        var saved = global.currentMainPageIndex
-+        if (keep === "" && saved !== -1 && mods.calendarSaved !== withCalendar) {
++        if (keep === "" && saved !== -1) {
 +            var names = []
 +            for (var j = 0; j < model.count; ++j)
 +                names.push(model.get(j).name)
++            // the second screen comes only once the clock is set, but the number was saved with it
++            var early = names.indexOf("summaryView") < 0
++            if (early)
++                names.splice(1, 0, "summaryView")
 +            if (mods.calendarSaved)
 +                names.splice(names.indexOf("settingView"), 0, "calendarView")
 +            keep = names[(saved + 1) % names.length]
++            if (early && keep === "summaryView")
++                keep = "" // the factory way gets there by itself when that screen arrives
 +        }
 +        for (var i = 0; withCalendar && i < model.count; ++i) {
 +            if (model.get(i).name === "settingView") {
