@@ -56,6 +56,7 @@ QPage {
                     Rectangle { anchors.fill: parent; color: "black" }
                     Snapshot {
                         stamp: mods.secondLower + "," + mods.liveSky
+                        instant: true // a choice just made is on the picture at once
                         content: Component {
                             Loader {
                                 width: 720

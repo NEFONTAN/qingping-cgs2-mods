@@ -13,6 +13,7 @@ Item {
     property bool wanted: true  // a card far from the front one waits
     property bool gently: false // put together in the background
     property var stamp          // another value: the picture is taken anew
+    property bool instant: false // another value: the screen itself at once, not the old picture until the new one
     property bool taken: false
     property bool stale: false  // the picture stays up until its turn comes to be taken anew
     property bool live: false
@@ -41,7 +42,16 @@ Item {
     }
     Component.onCompleted: if (wanted || source) make()
     onWantedChanged: if (visible && wanted && (!taken || stale) && !live) make()
-    onStampChanged: if (taken) renew()
+    onStampChanged: {
+        if (live) {
+            if (settle.running)
+                settle.restart() // the one being put together has just changed
+        } else if (taken) {
+            if (instant)
+                taken = false
+            renew()
+        }
+    }
     onVisibleChanged: {
         if (!visible)
             live = false // nothing is left running behind a closed gallery
@@ -65,6 +75,11 @@ Item {
             onLoaded: settle.restart()
         }
     }
+    Rectangle { // a picture is clear where its screen is black: what is being put together must not show through
+        anchors.fill: parent
+        color: "black"
+        visible: shot.taken
+    }
     Image { // over the screen that is being put together for the next picture
         id: still
         anchors.fill: parent
@@ -80,7 +95,14 @@ Item {
         onTriggered: {
             if (!shot.live || !shot.visible)
                 return
-            if (!frame.grabToImage(function (result) { shot.keep(result) }, Qt.size(shot.side, shot.side)))
+            var of = shot.stamp
+            var done = function (result) {
+                if (of === shot.stamp)
+                    shot.keep(result)
+                else
+                    settle.restart() // another look was chosen while this one was being photographed
+            }
+            if (!frame.grabToImage(done, Qt.size(shot.side, shot.side)))
                 restart() // not on the screen yet
         }
     }
